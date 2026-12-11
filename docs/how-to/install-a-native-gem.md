@@ -63,6 +63,7 @@ A compiled extension can need libraries of the computer you compiled it on, whic
 | Extension in | macOS | Linux | Windows |
 | - | - | - | - |
 | C | macOS's libraries | the system's C library | the UCRT, part of Windows |
+| C++ | the same as C, with macOS's C++ runtime, `libc++` | the same as C, with the system's C++ runtime, `libstdc++`, at least as new as the one you compiled with | on x64, GCC's C++ runtime, unless the extension has it linked in, as [How to make a C++ gem run on other Windows computers](ship-cpp-gems-to-windows.md) shows; on ARM64, LLVM's C++ runtime, which the ruby includes |
 | Rust | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension |
 
 ## When a Rust gem doesn't compile

@@ -6,6 +6,7 @@ Each guide starts from a situation in your project and takes you to a result. Be
 
 - [How to ship a Ruby program for several platforms](ship-a-program.md): a folder per platform, each with the program, a ruby, and the program's gems, and a script that starts it.
 - [How to install a gem that has a native extension](install-a-native-gem.md): precompiled or compiled, what compiling an extension in C, C++, or Rust needs on each system, and what a compiled extension needs where you ship it.
+- [How to make a C++ gem run on other Windows computers](ship-cpp-gems-to-windows.md): link GCC's C++ runtime into each C++ gem's extension, so that the program runs on x64 Windows computers without MSYS2.
 - [How to keep a ruby's notices when you ship it](keep-the-notices.md): ship a ruby's `notices` folder with it, and find the licenses to comply with.
 
 ## Installing a ruby
