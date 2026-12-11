@@ -1,0 +1,7 @@
+version = 1
+
+# The documentation. Its examples are snippets under MIT-0, marked in place.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 setdef"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

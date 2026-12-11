@@ -1,0 +1,32 @@
+# About rubies that run from any folder
+
+When rbenv or a system's package manager builds or installs a ruby, it writes into the ruby the paths of CRuby's library, the standard library, and the gems. Move that ruby, or copy it to another computer, and its `ruby` still looks for them at those paths. That's fine for a ruby you use on the computer it was built for, and it's why giving a Ruby program to someone usually means asking them to install a ruby first.
+
+An Outfit ruby's `ruby` works out where the ruby's files are each time it starts. That's why the program in [the tutorial](../tutorials/give-a-program-a-ruby.md) still ran after you moved its folder.
+
+## CRuby's prefix comes from the path of its library
+
+Outfit's build configures each ruby with CRuby's `--enable-load-relative`. With it, CRuby takes its prefix, the folder that holds its `lib/` and the rest, from the path of the file that holds CRuby's library, `libruby`, which it reads when it starts. From that prefix CRuby works out `RbConfig.ruby`, `$LOAD_PATH`, and the folder `gem` installs into, so all of them change when you move the folder.
+
+On a phone, the system puts CRuby's library where it chooses, apart from the ruby's other files. So a program that embeds CRuby there tells it where the ruby's root is, with `ruby_embed_libruby_path`, before CRuby starts.
+
+## The loader finds CRuby's library for each extension
+
+A native extension, such as `openssl.so`, needs CRuby's library too, and each system's dynamic loader finds a library its own way:
+
+- On macOS, the install name of CRuby's library, in the library and in every extension, is `@rpath/libruby.4.1.dylib`, so the loader gives each extension the library that the running program already loaded.
+- On glibc Linux, the loader finds CRuby's library for an extension by its name, already loaded.
+- On musl Linux, the loader looks for a library only along the run path in the extension that needs it, so each extension's run path is the ruby's `lib/`, relative to the extension's folder.
+
+## OpenSSL finds the ruby's certificates
+
+OpenSSL looks for the CA certificates it trusts at paths written into it when it was built, and those paths are wrong once a ruby moves. So each ruby includes Mozilla's certificates, as the file `cert.pem`, and its `openssl.rb` tells OpenSSL where they are before OpenSSL loads:
+
+- On macOS and glibc Linux, OpenSSL trusts the computer's certificates, as a native program's does, and the ruby's only on a computer that has none.
+- On musl Linux, Windows, and the phones, OpenSSL trusts the ruby's certificates, unless you set `SSL_CERT_FILE` to another file.
+
+## What the computer provides
+
+A ruby includes CRuby and the libraries compiled into its files, such as OpenSSL, libyaml, and libffi. Its `ruby` loads the system's libraries, such as the C library, from the computer, which is why each ruby has an oldest system it runs on: macOS 26.0 for the macOS ruby, and glibc 2.28 for the glibc Linux rubies.
+
+The gems you install with a ruby's `bin/gem`, or with its `bin/bundle` into your program's folder, are in that folder wherever you move it. Nothing you install elsewhere on your computer is.

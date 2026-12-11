@@ -1,0 +1,71 @@
+# How to install a gem that has a native extension
+
+A gem with a native extension holds code in C, C++, or Rust that has to become machine code for the ruby that loads it, such as `pg` (C), a gem that wraps a C++ library, or `ratatui_ruby` (Rust). In this guide you install one into an Outfit ruby, and see what each language needs when RubyGems compiles it.
+
+## Install it with the ruby that will load it
+
+Install the gem with the ruby that will load it, on a computer of that ruby's platform:
+
+<details open>
+<summary><strong>macOS (Apple silicon)</strong></summary>
+
+```console
+% ruby-macos/bin/gem install ratatui_ruby
+```
+
+</details>
+
+<details>
+<summary><strong>Windows (x64), in PowerShell</strong></summary>
+
+```console
+PS> .\ruby-x86_64_windows\bin\gem install ratatui_ruby
+```
+
+</details>
+
+<details>
+<summary><strong>Linux (x64)</strong></summary>
+
+```console
+$ ruby-x86_64_linux/bin/gem install ratatui_ruby
+```
+
+</details>
+
+With Bundler, run the ruby's `bin/bundle install` the same way.
+
+## Precompiled, or compiled for you
+
+RubyGems takes one of two forms of the gem:
+
+- **Precompiled for the ruby's platform,** when the gem's authors publish one. Nothing is compiled, and you don't need a compiler. `ratatui_ruby` 1.5.2, for example, is published precompiled for `arm64-darwin`, `x86_64-linux`, and `x64-mingw-ucrt`, so RubyGems installs it that way for the macOS, x86_64 glibc Linux, and x64 Windows rubies.
+- **Compiled from source,** for every other platform, such as ARM64 Linux, musl Linux, and ARM64 Windows for `ratatui_ruby`. RubyGems runs the gem's build, against the headers in the ruby's `include/` and the settings in its `rbconfig.rb`, with the compilers on your computer.
+
+To see which form RubyGems will install for a ruby, without installing anything, add `--explain`: `ruby-x86_64_linux/bin/gem install ratatui_ruby --explain` lists the gem with its platform, such as `ratatui_ruby-1.5.2-x86_64-linux`, or without one, such as `ratatui_ruby-1.5.2`, for the source.
+
+Either form of a gem, with an extension in C, C++, or Rust, loads in the default ruby and in the opt-in ruby.
+
+## What compiling needs
+
+| Extension in | macOS | Linux | Windows |
+| - | - | - | - |
+| C | Xcode's command-line tools: run `xcode-select --install` once | the system's GCC and `make`, such as Debian's `build-essential` | MSYS2's UCRT64 toolchain on x64, or CLANGARM64 on ARM64, with its `bin` first on `PATH` |
+| C++ | the same as C | the same as C, with the system's `g++` | the same as C; x64 uses the toolchain's `g++` |
+| Rust | Rust, 1.75 or later for gems built with rb-sys, through [rustup](https://rustup.rs), and Xcode's command-line tools for clang | Rust, as on macOS, and clang with libclang and its headers, such as Debian's `clang` and `libclang-dev` | |
+
+For a gem whose extension uses a system library, such as `pg` with libpq, you also need that library's development files, as with any Ruby.
+
+## When you ship a compiled extension
+
+A compiled extension can need libraries of the computer you compiled it on, which the computer you ship to may not have:
+
+| Extension in | macOS | Linux | Windows |
+| - | - | - | - |
+| C | macOS's libraries | the system's C library | the UCRT, part of Windows |
+| Rust | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension |
+
+## When a Rust gem doesn't compile
+
+- **`Unable to find libclang`:** rb-sys generates its bindings to Ruby with clang. Install clang, as the table says, or set `LIBCLANG_PATH` to the folder that holds `libclang.so`. clang's headers have to be there too: with only libclang's library, the build fails with `'stdarg.h' file not found`.
+- **`field has incomplete type` in `rb-sys`'s `wrapper.h`:** the gem's version of rb-sys predates the ruby's version of Ruby. Install a newer release of the gem, or a precompiled one.
