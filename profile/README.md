@@ -22,6 +22,7 @@ Someone who gives a Ruby program to a person without a ruby has to give them a r
 
 - [outfit-rb/builds](https://github.com/outfit-rb/builds): a ruby for every platform, from each release of Ruby.
 - [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev): a ruby for every platform, from each day's Ruby master.
+- [outfit-rb/build-tools](https://github.com/outfit-rb/build-tools): the code that builds, checks, and audits a ruby, and the reusable workflows that build every platform's.
 - [outfit-rb/patches](https://github.com/outfit-rb/patches): Outfit's changes to Ruby's source where a ruby doesn't build or run on a platform, each with its reason and sources.
 
 ## Getting help
