@@ -57,7 +57,7 @@ On macOS, Linux, and Windows, the folder holds:
 
 | Path | What it is |
 | - | - |
-| `bin/` | `ruby` (`ruby.exe` and `rubyw.exe` on Windows), and the commands of Ruby's default and bundled gems, such as `gem`, `bundle`, and `irb` |
+| `bin/` | `ruby` (`ruby.exe` and `rubyw.exe` on Windows), and the commands of Ruby's default and bundled gems, such as `gem`, `bundle`, and `irb`; on Windows, also Ruby's DLL, such as `x64-ucrt-ruby410.dll`, and the DLLs a gem's native extension can import that Windows lacks: `libz-1.dll` and `libffi-8.dll`, and on ARM64 `libc++.dll` and `libunwind.dll` |
 | `lib/` | Ruby's shared library, Ruby's standard library and gems, and static libraries of OpenSSL and libyaml; this ruby's `bin/gem` installs gems here too |
 | `include/` | the headers of Ruby, OpenSSL, and libyaml, against which a gem's native extension is compiled |
 | `libexec/cert.pem` | on macOS and Linux, [the CA certificates](#licenses), which the ruby's OpenSSL trusts on macOS and glibc Linux when the computer has none of its own, and on musl Linux unless you set `SSL_CERT_FILE` to another file; a program that embeds the ruby can name another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file) |
@@ -67,6 +67,8 @@ On macOS, Linux, and Windows, the folder holds:
 | `RUBY_DESCRIPTION` | the ruby's `RUBY_DESCRIPTION`, such as `ruby 4.1.0preview2 (2026-12-08 master 30054fe83a)` |
 
 The ruby runs from any folder it is unpacked or moved to.
+
+On Windows, a gem's extension finds the DLLs in `bin\` when `bin\ruby.exe` loads it, or a program that embeds Ruby's DLL and runs from `bin\`, or a program elsewhere that gives `bin\` to [`SetDllDirectoryW`](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setdlldirectoryw) before it loads Ruby's DLL. Windows doesn't look for them beside the extension, and a program that only loads Ruby's DLL by its full path doesn't find them.
 
 ## The iOS archive
 
