@@ -29,7 +29,7 @@ A folder's `series.yml` lists each platform's patches, and each patch's `Platfor
 
 ## What a program that embeds a patched ruby sets
 
-A program that embeds a ruby built with these patches can set three things that a ruby built without them doesn't have.
+A program that embeds a ruby built with these patches can set three variables that a ruby built without them doesn't have.
 
 ### `ruby_embed_libruby_path`
 
@@ -68,12 +68,58 @@ A function CRuby calls for each Ruby file it reads by path, which may give CRuby
 - **What stays the same:** `path` stays the file's name in `__FILE__`, `$0`, backtraces, and messages, whichever file CRuby reads.
 - **Defined in:** libruby, and exported from a shared libruby.
 
+### `ruby_embed_ssl_cert_file`
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```c
+RUBY_EXTERN const char *ruby_embed_ssl_cert_file;
+```
+<!-- SPDX-SnippetEnd -->
+
+The CA certificate file that the openssl extension's OpenSSL trusts by default, in place of OpenSSL's default certificate file.
+
+- **Platforms:** every platform with a series: `ios`, `android`, `arm64-darwin`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, `aarch64-linux-musl`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`.
+- **Default:** `NULL`, with which OpenSSL takes its default certificate file, as with unpatched CRuby.
+- **When to set it:** before CRuby starts, before `ruby_init`. Keep the string valid while CRuby runs, and don't change it.
+- **What CRuby does with it:** `OpenSSL::X509::Store#set_default_paths` loads the certificates in this file in place of OpenSSL's default certificate file, and `OpenSSL::X509::DEFAULT_CERT_FILE` is this path. So OpenSSL trusts them for every connection that verifies against the default store, such as those of `Net::HTTP` and RubyGems, and those of an `OpenSSL::SSL::SSLContext` whose `set_params` is given no `ca_file`, `ca_path`, or `cert_store`.
+- **The environment:** OpenSSL takes this file whatever `SSL_CERT_FILE` or `PORTABLE_RUBY_SSL_CERT_FILE` holds, and CRuby puts nothing in `ENV` for it. OpenSSL still looks in its default certificate folder too, `OpenSSL::X509::DEFAULT_CERT_DIR`, or the folder in `SSL_CERT_DIR`.
+- **A file OpenSSL can't read:** the store gets no certificates from it, and `set_default_paths` raises nothing, as with OpenSSL's default file. Connections that verify against the default store then fail.
+- **Read by:** the openssl extension in CRuby's source. A newer version of the openssl gem, installed in its place, doesn't read it.
+- **Defined in:** libruby, and exported from a shared libruby. `RUBY_EXTERN`, from `ruby.h`, is `extern`, and on Windows `extern __declspec(dllimport)`, as a variable that a program takes from a DLL needs. A program that loads libruby when it runs, rather than linking it, sets the variable through the address that `dlsym` gives for its name, or `GetProcAddress` on Windows.
+
+To honor `SSL_CERT_FILE`, as a ruby's `bin/ruby` does, name the file in `SSL_CERT_FILE` when it is set and not empty, and the file the program ships otherwise:
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```c
+#include <ruby.h>
+#include <stdlib.h>
+
+RUBY_EXTERN const char *ruby_embed_ssl_cert_file;
+
+/* Before ruby_init: bundle is the path of the CA file the program ships. */
+static void
+name_ca_file(const char *bundle)
+{
+    const char *named = getenv("SSL_CERT_FILE");
+
+    ruby_embed_ssl_cert_file = named != NULL && named[0] != '\0' ? named : bundle;
+}
+```
+<!-- SPDX-SnippetEnd -->
+
+## What the Android ruby's openssl extension reads
+
 ### `PORTABLE_RUBY_SSL_CERT_FILE`
 
-An environment variable: the CA certificate file the openssl extension's OpenSSL trusts by default.
+An environment variable: the CA certificate file the openssl extension's OpenSSL trusts by default on Android, where OpenSSL itself reads no environment variable in an app.
 
 - **Platforms:** `android`.
 - **When it's read:** each time OpenSSL asks for its default certificate file, such as when an `OpenSSL::X509::Store` sets its default paths, and once when CRuby loads the extension, for `OpenSSL::X509::DEFAULT_CERT_FILE`.
 - **Set and not empty:** OpenSSL takes the file at that path.
 - **Unset or empty:** OpenSSL takes the default file compiled into it.
-- **Who sets it:** the program, before OpenSSL first asks, and for as long as the program may make a connection. Every child process inherits it, as with any environment variable. In Outfit's rubies, `openssl.rb` sets it, before CRuby loads the extension, to `SSL_CERT_FILE` or to the `libexec/cert.pem` beside the ruby.
+- **Who sets it:** in Outfit's rubies, `openssl.rb`, before CRuby loads the extension, to `SSL_CERT_FILE` or to the `libexec/cert.pem` beside the ruby. Every child process inherits it, as with any environment variable.
+- **A program that embeds the ruby** names its CA certificate file with [`ruby_embed_ssl_cert_file`](#ruby_embed_ssl_cert_file) instead, which OpenSSL takes whatever the environment holds.

@@ -11,6 +11,7 @@ x64-mingw-ucrt:
   - ruby-windows-script-name-encoding
   - ruby-windows-load-path-encoding
   - openssl-windows-winsock-first
+  - ruby-embed-ssl-cert-file
 ```
 
 Each name is a file in the folder with `.patch` added. CRuby doesn't need any patches for a platform that isn't in `series.yml`.
@@ -30,6 +31,15 @@ Applied patch ruby.c cleanly.
 $ git apply -v ../patches/4.1/openssl-windows-winsock-first.patch
 Checking patch ext/openssl/extconf.rb...
 Applied patch ext/openssl/extconf.rb cleanly.
+$ git apply -v ../patches/4.1/ruby-embed-ssl-cert-file.patch
+Checking patch ruby.c...
+Checking patch ext/openssl/ossl_x509.h...
+Checking patch ext/openssl/ossl_x509.c...
+Checking patch ext/openssl/ossl_x509store.c...
+Applied patch ruby.c cleanly.
+Applied patch ext/openssl/ossl_x509.h cleanly.
+Applied patch ext/openssl/ossl_x509.c cleanly.
+Applied patch ext/openssl/ossl_x509store.c cleanly.
 ```
 
 The tree doesn't have to be a git repository. Then configure and build CRuby as you would without the patches.

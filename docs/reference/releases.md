@@ -60,8 +60,8 @@ On macOS, Linux, and Windows, the folder holds:
 | `bin/` | `ruby` (`ruby.exe` and `rubyw.exe` on Windows), and the commands of Ruby's default and bundled gems, such as `gem`, `bundle`, and `irb` |
 | `lib/` | Ruby's shared library, Ruby's standard library and gems, and static libraries of OpenSSL and libyaml; this ruby's `bin/gem` installs gems here too |
 | `include/` | the headers of Ruby, OpenSSL, and libyaml, against which a gem's native extension is compiled |
-| `libexec/cert.pem` | on macOS and Linux, Mozilla's CA certificates, which the ruby's OpenSSL trusts on macOS and glibc Linux when the computer has none of its own, and on musl Linux unless you set `SSL_CERT_FILE` to another file |
-| `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, Mozilla's CA certificates, which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` to another file; `ABI` is such as `4.1.0+8` |
+| `libexec/cert.pem` | on macOS and Linux, Mozilla's CA certificates, which the ruby's OpenSSL trusts on macOS and glibc Linux when the computer has none of its own, and on musl Linux unless you set `SSL_CERT_FILE` to another file; a program that embeds the ruby can name another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file) |
+| `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, Mozilla's CA certificates, which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` to another file, or a program that embeds the ruby names another with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file); `ABI` is such as `4.1.0+8` |
 | `notices/NOTICES.txt` | the same notices as the release's `notices.txt` |
 | `notices/sbom.spdx.json` | the same bill of materials as the release's `spdx.json` |
 | `RUBY_DESCRIPTION` | the ruby's `RUBY_DESCRIPTION`, such as `ruby 4.1.0preview2 (2026-12-08 master 30054fe83a)` |
@@ -77,7 +77,7 @@ The ruby runs from any folder it is unpacked or moved to.
 | `OutfittedRuby.framework` | Ruby's shared library, under the install name `@rpath/OutfittedRuby.framework/OutfittedRuby`, and its headers |
 | `lib/ruby/` | Ruby's standard library and gems, with each extension a dynamic library at its path |
 | `include/` | the headers of Ruby, OpenSSL, and libyaml |
-| `libexec/cert.pem` | Mozilla's CA certificates, which the ruby's OpenSSL trusts unless the app sets `SSL_CERT_FILE` to another file |
+| `libexec/cert.pem` | Mozilla's CA certificates, which the ruby's OpenSSL trusts unless the app names another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file), or sets `SSL_CERT_FILE` to one |
 | `outfit.links` | a line for Ruby's library and each extension: the name of the framework to make it into in an app, a tab, and its path in the slice |
 | `privacy/` | `NAME.xcprivacy`, the privacy manifest for the framework `NAME`, for each extension built with a library that Apple asks a privacy manifest for |
 

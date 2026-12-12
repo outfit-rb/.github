@@ -25,6 +25,8 @@ OpenSSL looks for the CA certificates it trusts at paths written into it when it
 - On macOS and glibc Linux, OpenSSL trusts the computer's certificates, as a native program's does, and the ruby's only on a computer that has none.
 - On musl Linux, Windows, and the phones, OpenSSL trusts the ruby's certificates, unless you set `SSL_CERT_FILE` to another file.
 
+A program that embeds a ruby can name the CA certificate file itself, with `ruby_embed_ssl_cert_file`, before CRuby starts. OpenSSL then trusts that file, on every platform, whatever the environment holds, so the program decides whether `SSL_CERT_FILE` can name another. `openssl.rb` still sets what it sets in `ENV` for a ruby's `bin/ruby`, so the Ruby code sees the same `ENV` either way. [What a program that embeds a patched ruby sets](../reference/patches.md#ruby_embed_ssl_cert_file) describes the variable.
+
 ## What the computer provides
 
 A ruby includes CRuby and the libraries compiled into its files, such as OpenSSL, libyaml, and libffi. Its `ruby` loads the system's libraries, such as the C library, from the computer, which is why each ruby has an oldest system it runs on: macOS 26.0 for the macOS ruby, and glibc 2.28 for the glibc Linux rubies.
