@@ -12,7 +12,7 @@ The patches are plain diffs, each with its reason and its sources, under MIT-0, 
 
 ## A folder for each line of Ruby
 
-Each minor version of Ruby, such as 4.1, is a separate line, so the patches for each line are in a separate folder, each proven against the one source in its `source.yml`. A patch stays the same text for every release of its line until Ruby's maintainers move the lines in its diff.
+Each minor version of Ruby, such as 4.1, is a separate line, so the patches for each line are in a separate folder, each proven against the release in its `source.yml`. The folder of the line that Ruby's master is of is proven against a day's snapshot of master as well, in its `master.yml`, since Outfit builds its rubies of master with that line's patches before Ruby releases the line. A patch stays the same text for every release of its line until Ruby's maintainers move the lines in its diff.
 
 ## Until a release of Ruby makes it unnecessary
 

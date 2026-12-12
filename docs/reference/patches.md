@@ -8,9 +8,16 @@ A line of Ruby is every release of one major and minor version of Ruby, such as 
 | - | - |
 | `NAME.patch` | one change to Ruby's source: a header, then a diff that `git apply` applies |
 | `series.yml` | for each platform, the names of its patches, in the order to apply them |
-| `source.yml` | the Ruby source the folder's patches are for: its `url`, its `sha256`, and its `revision` |
+| `source.yml` | the release of Ruby the folder's patches are for: its `url`, its `sha256`, and its `revision` |
+| `master.yml` | only in the folder of the line that Ruby's master is of: the day's snapshot of Ruby's master that the folder's patches are for too, by its `url`, its `sha256`, its `revision`, the `date` Ruby made it, and master's `version` |
 
 Platforms are named as RubyGems names them, such as `x64-mingw-ucrt`, and `ios` and `android` for the phones.
+
+## Which Ruby sources a line's series apply to
+
+Every series of a line's folder applies, with `git apply`, to the release in the folder's `source.yml`, and, in the folder of the line that Ruby's master is of, to the snapshot of master in its `master.yml`. For example, while master's version is 4.1.0-dev, the `4.1` folder holds `master.yml`, and each of its series applies to Ruby 4.1.0-preview2 and to Ruby's master of the day in `4.1/master.yml`. A series may apply to other releases of its line, and to master on other days, but nothing checks that it does.
+
+Ruby makes a snapshot of master each day, and serves only the newest one at the snapshot's URL. Each day, once every series applies to Ruby's newest snapshot, Outfit's automation moves `master.yml` to that snapshot, and into the next line's folder once master's version is of that line. When a series doesn't apply, `master.yml` stays at the newest snapshot every series applies to, until a change to the series lets the pin move: a `date` more than a day before Ruby's newest snapshot means that some series doesn't apply to master as it is now. Once Ruby has made a newer snapshot, Ruby serves that one at the `url` in `master.yml`, so compare the pin's `revision` with your source's.
 
 ## A patch's header
 
