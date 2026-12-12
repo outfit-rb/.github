@@ -20,7 +20,7 @@ A native extension, such as `openssl.so`, needs CRuby's library too, and each sy
 
 ## OpenSSL finds the ruby's certificates
 
-OpenSSL looks for the CA certificates it trusts at paths written into it when it was built, and those paths are wrong once a ruby moves. So each ruby includes Mozilla's certificates, as the file `cert.pem`, and its `openssl.rb` tells OpenSSL where they are before OpenSSL loads:
+OpenSSL looks for the CA certificates it trusts at paths written into it when it was built, and those paths are wrong once a ruby moves. So each ruby includes the Common CA Database's root certificates that Mozilla trusts for TLS, as the file `cert.pem`, and its `openssl.rb` tells OpenSSL where they are before OpenSSL loads:
 
 - On macOS and glibc Linux, OpenSSL trusts the computer's certificates, as a native program's does, and the ruby's only on a computer that has none.
 - On musl Linux, Windows, and the phones, OpenSSL trusts the ruby's certificates, unless you set `SSL_CERT_FILE` to another file.

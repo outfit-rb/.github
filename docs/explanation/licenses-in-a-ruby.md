@@ -14,7 +14,7 @@ The **default ruby** holds only code whose licenses ask nothing beyond its `noti
 
 The **opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more of you, where that code is worth it. libxcrypt, for example, lets `String#crypt` accept more hash formats. Only the glibc Linux rubies hold it, so on every other platform the opt-in ruby holds the same files as the default ruby. Choose it when you'll do what its licenses ask.
 
-Both rubies run every program and every gem, including precompiled native extensions and HTTPS. On glibc Linux, `String#crypt` differs: the default ruby's computes the traditional DES hash and no other, and gives a DES hash, not an error, for a salt of another format, such as SHA-512's `$6$...`, where the opt-in ruby's computes the formats libxcrypt supports. Both carry the same CA certificates, from the Common CA Database, whose license asks only that its text come with the certificates.
+Both rubies run every program and every gem, including precompiled native extensions and HTTPS. On glibc Linux, `String#crypt` differs: the default ruby's computes the traditional DES hash and no other, and gives a DES hash, not an error, for a salt of another format, such as SHA-512's `$6$...`, where the opt-in ruby's computes the formats libxcrypt supports. Both carry the same CA certificates: the Common CA Database's root certificates that Mozilla trusts for TLS, as rustls publishes them in webpki-root-certs, under CDLA-Permissive-2.0, whose license asks only that its text come with the certificates.
 
 ## Why two rubies, and not one
 
