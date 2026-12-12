@@ -1,0 +1,71 @@
+# Asks outfit-rb/outfit-rb.github.io to build and publish the site again
+# when a push to trunk changes the docs or the profile, which the site
+# shows. GitHub starts that repository's Pages workflow on a
+# repository_dispatch of docs-changed, which only a token with access to
+# that repository can send, and the token GitHub gives each run reaches
+# this repository alone. So the job mints a token of the release GitHub
+# App, as setdef/Cutter's release workflow and outfit-rb/build-tools' pins
+# workflow do: the job declares the environment that holds the App's key,
+# and asks for a token for outfit-rb.github.io alone, with the one
+# permission a dispatch needs.
+#
+# workflow_dispatch sends the same request by hand, to check that the App
+# can reach the site's repository.
+
+name: Site
+
+on:
+  push:
+    branches: [trunk]
+    paths:
+      - "docs/**"
+      - "profile/**"
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  notify:
+    name: Ask the site to build again
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The App's key, kept in this environment, reaches only this job. With
+    # deployment: false, GitHub creates no deployment.
+    environment:
+      name: release
+      deployment: false
+    steps:
+      # A token for outfit-rb.github.io alone, with contents: write, the
+      # permission GitHub requires of an App that sends a dispatch. It could
+      # also push to that repository, so it lasts no longer than this job: the
+      # action masks it in the log and revokes it when the job ends, and
+      # GitHub expires it an hour after it is minted.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: outfit-rb
+          repositories: outfit-rb.github.io
+          permission-contents: write
+
+      # curl reads the Authorization header from standard input, which bash's
+      # printf builtin writes, so the token is in no command's arguments, and
+      # env -u leaves it out of curl's environment.
+      - name: Send docs-changed to outfit-rb/outfit-rb.github.io
+        env:
+          SITE_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          echo "Sending a repository_dispatch of docs-changed to outfit-rb/outfit-rb.github.io" >&2
+          printf 'Authorization: Bearer %s\n' "$SITE_TOKEN" |
+            env -u SITE_TOKEN curl --fail-with-body --silent --show-error \
+              --max-time 30 --retry 3 \
+              --header @- \
+              --header "Accept: application/vnd.github+json" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              --data '{"event_type":"docs-changed"}' \
+              "$GITHUB_API_URL/repos/outfit-rb/outfit-rb.github.io/dispatches"

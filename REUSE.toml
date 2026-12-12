@@ -1,7 +1,14 @@
 version = 1
 
 # The documentation. Its examples are snippets under MIT-0, marked in place.
+# Where two annotations match a file, the later one wins.
 [[annotations]]
 path = "**"
 SPDX-FileCopyrightText = "2026 setdef"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# The workflows, which are code and never reach a ruby.
+[[annotations]]
+path = ".github/**"
+SPDX-FileCopyrightText = "2026 setdef"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
