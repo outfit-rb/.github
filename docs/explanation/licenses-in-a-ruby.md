@@ -30,4 +30,4 @@ A ruby that mise installs on your computer stays there, and the conditions the o
 
 ## How Outfit decides
 
-Outfit reads every license in full before a ruby holds code under it, and publishes [each ruling, with its reasons](https://github.com/outfit-rb/builds/blob/trunk/docs/contributors/licensing.md). Outfit isn't a lawyer, though, and these pages aren't legal advice: read the licenses in your ruby's `notices`, and comply with them. [What a release holds](../reference/releases.md) lists each ruby's files.
+Outfit reads every license in full before a ruby holds code under it, and publishes [each ruling, with its reasons](https://github.com/outfit-rb/build-tools/blob/trunk/docs/contributors/licensing.md). Outfit isn't a lawyer, though, and these pages aren't legal advice: read the licenses in your ruby's `notices`, and comply with them. [What a release holds](../reference/releases.md) lists each ruby's files.

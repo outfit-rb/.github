@@ -104,7 +104,7 @@ Ask on the [Outfit forum](https://forum.setdef.com/c/outfit/20), for questions a
 
 ## Contributing
 
-Outfit's code is in three repositories: [outfit-rb/builds](https://github.com/outfit-rb/builds), which builds the rubies of each release of Ruby; [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev), which builds them from each day's Ruby master; and [outfit-rb/patches](https://github.com/outfit-rb/patches), which holds Outfit's changes to Ruby's source. Read a repository's `CONTRIBUTING.md` before you change anything there.
+Outfit's code is in four repositories: [outfit-rb/build-tools](https://github.com/outfit-rb/build-tools), which holds the code that builds the rubies; [outfit-rb/builds](https://github.com/outfit-rb/builds), which pins what the rubies of each release of Ruby are built from and publishes them; [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev), which does the same for each day's Ruby master; and [outfit-rb/patches](https://github.com/outfit-rb/patches), which holds Outfit's changes to Ruby's source. Read a repository's `CONTRIBUTING.md` before you change anything there.
 
 ## License
 
