@@ -110,6 +110,6 @@ arm64-v8a	liboutfittedrubyext.4.1.0+8.aarch64-linux-android.continuation.so	lib/
 Every ruby contains CRuby, under its license, and libraries compiled into its files or shipped beside them, under theirs; its notices list each one.
 
 - **The default ruby** holds only code whose licenses ask nothing of whoever ships the ruby beyond its `notices` folder.
-- **The opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more, such as GMP, for faster arithmetic on large Integers, and libxcrypt, for more `String#crypt` hash formats on glibc Linux.
+- **The opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more: libxcrypt, for more `String#crypt` hash formats, which only the glibc Linux rubies hold. On every other platform, the opt-in ruby holds the same files as the default ruby.
 
 Both rubies run every program and gem, and contain the same CA certificates. [About the two rubies and their licenses](../explanation/licenses-in-a-ruby.md) explains why there are two. The notices don't cover the gems you install into a ruby, or a program you ship it with.

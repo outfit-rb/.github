@@ -12,15 +12,15 @@ Some licenses ask for something only you can do. Depending on the license, you m
 
 The **default ruby** holds only code whose licenses ask nothing beyond its `notices` folder. That holds in any app, through any store, the App Store included: none of those licenses forbids the terms or the copy protection a store adds. It's the ruby you get unless you choose the other.
 
-The **opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more of you, where that code is worth it. GMP, for example, makes arithmetic on very large Integers faster, and libxcrypt lets `String#crypt` accept more hash formats on glibc Linux. Choose it when you'll do what its licenses ask.
+The **opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more of you, where that code is worth it. libxcrypt, for example, lets `String#crypt` accept more hash formats. Only the glibc Linux rubies hold it, so on every other platform the opt-in ruby holds the same files as the default ruby. Choose it when you'll do what its licenses ask.
 
-Both rubies run every program and every gem, including precompiled native extensions and HTTPS. The opt-in ruby may be faster, or handle more edge cases, but nothing works only in it. Both carry the same CA certificates, from the Common CA Database, whose license asks only that its text come with the certificates.
+Both rubies run every program and every gem, including precompiled native extensions and HTTPS. On glibc Linux, `String#crypt` differs: the default ruby's computes the traditional DES hash and no other, and gives a DES hash, not an error, for a salt of another format, such as SHA-512's `$6$...`, where the opt-in ruby's computes the formats libxcrypt supports. Both carry the same CA certificates, from the Common CA Database, whose license asks only that its text come with the certificates.
 
 ## Why two rubies, and not one
 
-One ruby with only the first kind of license would leave you without the speed that GMP brings, even when you'd gladly meet its license. One ruby with everything would put duties on every developer who ships it, including the many who never chose them, and some organizations refuse such code outright.
+One ruby with only the first kind of license would leave you without libxcrypt's hash formats, even when you'd gladly meet its license. One ruby with everything would put duties on every developer who ships it, including the many who never chose them, and some organizations refuse such code outright.
 
-Outfit can't make a single ruby and let you add parts later, because code like GMP is compiled into a ruby's binaries: it's either in the build or not. So each kind of ruby is built and checked whole, as you'll ship it.
+Outfit can't make a single ruby and let you add parts later, because code like libxcrypt is compiled into a ruby's binaries: it's either in the build or not. So each kind of ruby is built and checked whole, as you'll ship it.
 
 ## Where you ship matters
 
