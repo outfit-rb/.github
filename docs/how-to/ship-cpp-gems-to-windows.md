@@ -6,7 +6,7 @@ On ARM64 Windows, a C++ extension compiled with MSYS2's [CLANGARM64 toolchain](h
 
 ## Find the gems that need GCC's C++ runtime
 
-An extension compiled with MSYS2's GCC needs [GCC's C++ runtime](https://gcc.gnu.org/onlinedocs/libstdc++/), such as `libstdc++-6.dll`, unless the runtime is linked into it; a computer without MSYS2 doesn't have those files, and Outfit's x64 Windows rubies don't include them. [About native gems and platforms](../explanation/native-gems-and-platforms.md#why-c-and-rust-extensions-need-more) explains why.
+An extension compiled with MSYS2's GCC needs [GCC's C++ runtime](https://gcc.gnu.org/onlinedocs/libstdc++/), such as `libstdc++-6.dll`, unless the runtime is linked into it; a computer without MSYS2 doesn't have those files, and Outfit's x64 Windows rubies don't include them, so such an extension loads only where the computer or the program supplies them. A precompiled gem built without the runtime linked in, such as `re2` 2.29.0's, needs them, and so does an extension that RubyGems compiles with its default linking. [About native gems and platforms](../explanation/native-gems-and-platforms.md#why-c-and-rust-extensions-need-more) explains why.
 
 In the program's folder, in PowerShell, with the UCRT64 toolchain's `bin` first on `PATH`, list each extension that needs one of those files, with [`objdump`](https://sourceware.org/binutils/docs/binutils/objdump.html):
 

@@ -44,7 +44,7 @@ RubyGems takes one of two forms of the gem:
 
 To see which form RubyGems will install for a ruby, without installing anything, add `--explain`: `ruby-x86_64_linux/bin/gem install ratatui_ruby --explain` lists the gem with its platform, such as `ratatui_ruby-1.5.2-x86_64-linux`, or without one, such as `ratatui_ruby-1.5.2`, for the source.
 
-Either form of a gem, with an extension in C, C++, or Rust, loads in the default ruby and in the opt-in ruby.
+Either form of a gem, with an extension in C, C++, or Rust, loads in the default ruby and in the opt-in ruby, given what the extension needs from the computer that [When you ship a compiled extension](#when-you-ship-a-compiled-extension) lists.
 
 ## What compiling needs
 
