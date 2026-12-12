@@ -18,7 +18,7 @@ A release's tag is Outfit's version, such as `v1.3.0`. Each file's name has the 
 | - | - | - | - |
 | `arm64-darwin` | `macos` | a ruby folder | macOS 26.0 and later |
 | `x86_64-linux` | `x86_64_linux` | a ruby folder | glibc 2.28 and later |
-| `aarch64-linux` | `arm64_linux` | a ruby folder | glibc 2.28 and later |
+| `aarch64-linux` | `arm64_linux` | a ruby folder | glibc 2.39 and later; the opt-in ruby, glibc 2.28 and later |
 | `x86_64-linux-musl` | `x86_64_linux_musl` | a ruby folder | musl |
 | `aarch64-linux-musl` | `arm64_linux_musl` | a ruby folder | musl |
 | `x64-mingw-ucrt` | `x86_64_windows` | a ruby folder | Windows |
@@ -37,7 +37,7 @@ For the ruby of Ruby `VERSION` whose word is `WORD`, a release holds:
 | `ruby-VERSION.WORD.tar.gz` | the ruby, in one folder named `ruby-WORD` |
 | `ruby-VERSION.WORD.notices.txt` | every component of the ruby, with its license and the license's text |
 | `ruby-VERSION.WORD.spdx.json` | an SPDX 2.3 software bill of materials: every file of the ruby with its checksums, the components it was built from with their versions, and the libraries each compiled file needs |
-| `ruby-VERSION.WORD.lgpl-sources.tar.gz` | the source of each LGPL library in the ruby, and how Outfit's build compiled it; only for an opt-in ruby that holds an LGPL library |
+| `ruby-VERSION.WORD.lgpl-sources.tar.gz` | the source of each LGPL library in the ruby, and how Outfit's build compiled it, and for one linked into `bin/ruby`, the rest of `bin/ruby`'s object code and how to link it again; only for an opt-in ruby that holds an LGPL library |
 
 For example, the x86_64 glibc Linux rubies of Ruby 4.1.0-preview2, the default ruby's files first:
 
@@ -64,6 +64,7 @@ On macOS, Linux, and Windows, the folder holds:
 | `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` to another file, or a program that embeds the ruby names another with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file); `ABI` is such as `4.1.0+8` |
 | `notices/NOTICES.txt` | the same notices as the release's `notices.txt` |
 | `notices/sbom.spdx.json` | the same bill of materials as the release's `spdx.json` |
+| `notices/sources/` | in an opt-in ruby that holds an LGPL library, the same files as the release's `lgpl-sources.tar.gz` |
 | `RUBY_DESCRIPTION` | the ruby's `RUBY_DESCRIPTION`, such as `ruby 4.1.0preview2 (2026-12-08 master 30054fe83a)` |
 
 The ruby runs from any folder it is unpacked or moved to.
@@ -112,6 +113,6 @@ arm64-v8a	liboutfittedrubyext.4.1.0+8.aarch64-linux-android.continuation.so	lib/
 Every ruby contains CRuby, under its license, and libraries compiled into its files or shipped beside them, under theirs; its notices list each one.
 
 - **The default ruby** holds only code whose licenses ask nothing of whoever ships the ruby beyond its `notices` folder.
-- **The opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more: libxcrypt, for more `String#crypt` hash formats, which only the glibc Linux rubies hold. On every other platform, the opt-in ruby holds the same files as the default ruby.
+- **The opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more: libxcrypt, for more `String#crypt` hash formats, which only the glibc Linux rubies hold; and, in `arm64_linux_optin`, glibc 2.28's start code, which its `bin/ruby` holds under the LGPL and which lets it run on glibc 2.28, where `arm64_linux` needs glibc 2.39. On every other platform, the opt-in ruby holds the same files as the default ruby.
 
 Both rubies run every program and gem, and contain the same CA certificates: the Common CA Database's root certificates that Mozilla trusts for TLS, as rustls publishes them in webpki-root-certs, under CDLA-Permissive-2.0, whose license asks only that its text come with the certificates. [About the two rubies and their licenses](../explanation/licenses-in-a-ruby.md) explains why there are two. The notices don't cover the gems you install into a ruby, or a program you ship it with.

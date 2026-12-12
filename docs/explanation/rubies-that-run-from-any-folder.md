@@ -29,6 +29,6 @@ A program that embeds a ruby can name the CA certificate file itself, with `ruby
 
 ## What the computer provides
 
-A ruby includes CRuby and the libraries compiled into its files, such as OpenSSL, libyaml, and libffi. Its `ruby` loads the system's libraries, such as the C library, from the computer, which is why each ruby has an oldest system it runs on: macOS 26.0 for the macOS ruby, and glibc 2.28 for the glibc Linux rubies.
+A ruby includes CRuby and the libraries compiled into its files, such as OpenSSL, libyaml, and libffi. Its `ruby` loads the system's libraries, such as the C library, from the computer, which is why each ruby has an oldest system it runs on: macOS 26.0 for the macOS ruby, glibc 2.39 for the default ARM64 glibc Linux ruby, and glibc 2.28 for the other glibc Linux rubies.
 
 The gems you install with a ruby's `bin/gem`, or with its `bin/bundle` into your program's folder, are in that folder wherever you move it. Nothing you install elsewhere on your computer is.

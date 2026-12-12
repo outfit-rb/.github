@@ -68,7 +68,7 @@ After the move, `ruby` found CRuby's library and the `openssl` extension in the 
 | System | Rubies | Runs on |
 | - | - | - |
 | macOS | Apple silicon | macOS 26.0 and later |
-| Linux | x86_64 and ARM64, for glibc and for musl | glibc 2.28 and later, or musl |
+| Linux | x86_64 and ARM64, for glibc and for musl | glibc 2.28 and later (2.39 and later for ARM64's default ruby), or musl |
 | Windows | x64 and ARM64 | Windows |
 | iOS | an XCFramework, for an app | iOS and iPadOS 15.0 and later, and the Simulator |
 | Android | an AAR, for an app | `arm64-v8a` and `x86_64`, API level 26 and later |
