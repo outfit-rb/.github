@@ -13,6 +13,18 @@ A line of Ruby is every release of one major and minor version of Ruby, such as 
 
 Platforms are named as RubyGems names them, such as `x64-mingw-ucrt`, and `ios` and `android` for the phones.
 
+## A line of OpenSSL's folder
+
+A line of OpenSSL is every release of one major and minor version of OpenSSL, such as 3.5.10 and 3.5.11 for the 3.5 line. Outfit's rubies link OpenSSL into their openssl extension, built from OpenSSL's source with Outfit's patches. In outfit-rb/patches, the folder `openssl` holds a folder for each line of OpenSSL, such as `openssl/3.5`, laid out as a line of Ruby's folder is:
+
+| File | What it is |
+| - | - |
+| `NAME.patch` | one change to OpenSSL's source: a header, then a diff that `git apply` applies |
+| `series.yml` | for each platform, the names of its patches, in the order to apply them |
+| `source.yml` | the release of OpenSSL the folder's patches are for: its `version`, its `url`, and its `sha256` |
+
+Every series of a line of OpenSSL's folder applies, with `git apply`, to the release in the folder's `source.yml`. A series may apply to other releases of its line, but nothing checks that it does.
+
 ## Which Ruby sources a line's series apply to
 
 Every series of a line's folder applies, with `git apply`, to the release in the folder's `source.yml`, and, in the folder of the line that Ruby's master is of, to the snapshot of master in its `master.yml`. For example, while master's version is 4.1.0-dev, the `4.1` folder holds `master.yml`, and each of its series applies to Ruby 4.1.0-preview2 and to Ruby's master of the day in `4.1/master.yml`. A series may apply to other releases of its line, and to master on other days, but nothing checks that it does.
@@ -21,7 +33,7 @@ Ruby makes a snapshot of master each day, and serves only the newest one at the 
 
 ## A patch's header
 
-Every patch begins with a header, then a line `---`, then its diff:
+Every patch, Ruby's and OpenSSL's, begins with a header, then a line `---`, then its diff:
 
 | Part | What it holds |
 | - | - |
@@ -30,9 +42,13 @@ Every patch begins with a header, then a line `---`, then its diff:
 | `Platforms:` line | the platforms the patch is for, separated by commas |
 | `Sources:` list | the source code, documentation, and files that show why, each with its version or line |
 
+A patch that holds another project's code under that project's license also has `SPDX-SnippetBegin` and its `SPDX-` lines after its `Sources:` list, and `SPDX-SnippetEnd` after its diff. `git apply` reads neither.
+
 ## Which patches are for which platform
 
 A folder's `series.yml` lists each platform's patches, and each patch's `Platforms:` line lists the platforms the patch is for. The two always agree.
+
+The patches to `openssl.rb` in a line of Ruby's series tell OpenSSL where a ruby's CA certificates are, for the OpenSSL that the same platform's series in `openssl/` patches. Apply a platform's series of Ruby's line and of OpenSSL's line together.
 
 ## What a program that embeds a patched ruby sets
 
@@ -117,6 +133,31 @@ name_ca_file(const char *bundle)
 }
 ```
 <!-- SPDX-SnippetEnd -->
+
+## What a patched OpenSSL reads
+
+### `PORTABLE_RUBY_SSL_CERT_FILE`
+
+An environment variable: the CA certificate file that OpenSSL takes by default, in place of the one in `SSL_CERT_FILE`, which it doesn't read.
+
+- **Platforms:** `ios`, `android`, `x64-mingw-ucrt`, `aarch64-mingw-ucrt`, `x86_64-linux-musl`, and `aarch64-linux-musl`, with `openssl/3.5/portable-ruby-ssl-cert-file.patch`.
+- **Set:** OpenSSL takes the file at that path, and no file when the path is empty.
+- **Unset:** OpenSSL takes the default file compiled into it.
+- **Who sets it:** in Outfit's rubies, `openssl.rb`, before CRuby loads the extension, to the file in `SSL_CERT_FILE` when that is set, and otherwise to the file the ruby carries: `libexec/cert.pem`, two folders above the ruby's `bin/ruby`, or on Windows `etc/ssl/cert.pem` in Ruby's library folder (`4.1/openssl-bundled-cert-file.patch`, `4.1/openssl-windows-bundled-cert-file.patch`). Every child process inherits it, as with any environment variable, and no other program's OpenSSL reads it.
+- **On Android,** OpenSSL reads no environment variable in an app, so the Android ruby's openssl extension reads this one itself, as [What the Android ruby's openssl extension reads](#what-the-android-rubys-openssl-extension-reads) describes.
+
+### The default CA certificate file and folder on macOS and glibc Linux
+
+With `openssl/3.5/system-default-cert-paths.patch`, each time a program asks, OpenSSL's default CA certificate file is the first of these that the process can read, and the file compiled into it when it can read none:
+
+1. `/etc/ssl/certs/ca-certificates.crt`
+2. `/etc/pki/tls/certs/ca-bundle.crt`
+3. `/etc/ssl/ca-bundle.pem`
+4. `/etc/ssl/cert.pem`
+
+Its default folder is the first of `/etc/ssl/certs` and `/etc/pki/tls/certs` that the process can read, and the folder compiled into it when it can read neither. `SSL_CERT_FILE` and `SSL_CERT_DIR` still name a file and a folder in their place.
+
+On a computer with none of the four files, a ruby's `openssl.rb`, before CRuby loads the extension, sets `SSL_CERT_FILE` to the ruby's `libexec/cert.pem` when that file exists and neither `SSL_CERT_FILE` nor `SSL_CERT_DIR` is set and not empty (`4.1/openssl-bundled-cert-file-fallback.patch`).
 
 ## What the Android ruby's openssl extension reads
 

@@ -21,7 +21,7 @@ Each guide starts from a situation in your project and takes you to a result. Be
 
 ## Building Ruby yourself
 
-- [How to apply a platform's patches to Ruby's source](apply-a-series.md): a platform's series, what to do when a patch doesn't apply, and applying them from a build tool written in Ruby.
+- [How to apply a platform's patches to Ruby's source](apply-a-series.md): a platform's series, for Ruby's source and for OpenSSL's, what to do when a patch doesn't apply, and applying them from a build tool written in Ruby.
 
 ## Trying the next Ruby
 

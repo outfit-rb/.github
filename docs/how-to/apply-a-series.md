@@ -1,6 +1,6 @@
 # How to apply a platform's patches to Ruby's source
 
-In this guide you patch a tree of Ruby's source for one platform, before you configure and build it. You need git, and the source of the CRuby you're about to build.
+In this guide you patch a tree of Ruby's source for one platform, and a tree of the source of the OpenSSL that CRuby's openssl extension links, before you configure and build them. You need git, and the sources of the CRuby and the OpenSSL you're about to build.
 
 ## Find the platform's series
 
@@ -12,6 +12,7 @@ x64-mingw-ucrt:
   - ruby-windows-load-path-encoding
   - openssl-windows-winsock-first
   - ruby-embed-ssl-cert-file
+  - openssl-windows-bundled-cert-file
 ```
 
 Each name is a file in the folder with `.patch` added. CRuby doesn't need any patches for a platform that isn't in `series.yml`.
@@ -40,9 +41,25 @@ Applied patch ruby.c cleanly.
 Applied patch ext/openssl/ossl_x509.h cleanly.
 Applied patch ext/openssl/ossl_x509.c cleanly.
 Applied patch ext/openssl/ossl_x509store.c cleanly.
+$ git apply -v ../patches/4.1/openssl-windows-bundled-cert-file.patch
+Checking patch ext/openssl/lib/openssl.rb...
+Applied patch ext/openssl/lib/openssl.rb cleanly.
 ```
 
 The tree doesn't have to be a git repository. Then configure and build CRuby as you would without the patches.
+
+## Apply the platform's patches to OpenSSL's source
+
+The patches to `openssl.rb` tell OpenSSL where a ruby's CA certificates are, for an OpenSSL with the platform's patches. So patch OpenSSL's source too, before you build the OpenSSL that CRuby's openssl extension links. In outfit-rb/patches, open `openssl` and the folder for the line of OpenSSL you build, such as `openssl/3.5` for OpenSSL 3.5, and its `series.yml`, then run `git apply` on each patch on your platform's list, in order, in the tree of OpenSSL's source:
+
+```console
+$ cd openssl-3.5.10
+$ git apply -v ../patches/openssl/3.5/portable-ruby-ssl-cert-file.patch
+Checking patch include/internal/common.h...
+Applied patch include/internal/common.h cleanly.
+```
+
+Then configure and build OpenSSL as you would without the patches. Check your source against the folder's `source.yml`, which holds the URL and SHA-256 of the OpenSSL release that the folder's patches are for.
 
 ## When git can't apply a patch
 
@@ -62,7 +79,7 @@ That happens when the patch is already applied, as in that example, or when the 
 
 ## From a build tool written in Ruby
 
-`Series`, in `lib/series.rb`, reads a folder's `series.yml` and applies a platform's patches the same way, stopping at the first it can't apply:
+`Series`, in `lib/series.rb`, reads a folder's `series.yml`, of Ruby's line or of OpenSSL's, and applies a platform's patches the same way, stopping at the first it can't apply:
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -70,7 +87,8 @@ That happens when the patch is already applied, as in that example, or when the 
 ```ruby
 require_relative "patches/lib/series"
 
-Series.load("patches/4.1", "android").apply("ruby-4.1.0-preview2")
+Series.load("patches/4.1", "x64-mingw-ucrt").apply("ruby-4.1.0-preview2")
+Series.load("patches/openssl/3.5", "x64-mingw-ucrt").apply("openssl-3.5.10")
 ```
 <!-- SPDX-SnippetEnd -->
 

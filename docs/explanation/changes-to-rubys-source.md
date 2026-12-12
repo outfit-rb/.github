@@ -14,6 +14,10 @@ The patches are plain diffs, each with its reason and its sources, under MIT-0, 
 
 Each minor version of Ruby, such as 4.1, is a separate line, so the patches for each line are in a separate folder, each proven against the release in its `source.yml`. The folder of the line that Ruby's master is of is proven against a day's snapshot of master as well, in its `master.yml`, since Outfit builds its rubies of master with that line's patches before Ruby releases the line. A patch stays the same text for every release of its line until Ruby's maintainers move the lines in its diff.
 
+## Changes to OpenSSL's source
+
+Each ruby's openssl extension has OpenSSL linked into it, built from OpenSSL's source, and OpenSSL looks for the CA certificates it trusts at paths written into it when it was built, which are neither where a ruby that has moved keeps its certificates nor where every computer keeps its own. So Outfit changes OpenSSL's source as well, and keeps those changes as patches in the same repository, in `openssl/`. OpenSSL's maintainers release its versions apart from Ruby's lines, so its patches are in a folder for each line of OpenSSL, such as `openssl/3.5`, with a `source.yml` of that line's, and a platform's patches to `openssl.rb` in Ruby's series go with the same platform's patches to OpenSSL.
+
 ## Until a release of Ruby makes it unnecessary
 
 Outfit's maintainer drops a patch once a release of Ruby makes it unnecessary: when Ruby's maintainers fix the problem themselves, or CRuby stops doing what the patch is a workaround for. A new line of Ruby's folder holds only the patches still needed for that line.
