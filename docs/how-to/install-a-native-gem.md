@@ -66,6 +66,8 @@ A compiled extension can need libraries of the computer you compiled it on, whic
 | C++ | the same as C, with macOS's C++ runtime, `libc++` | the same as C, with the system's C++ runtime, `libstdc++`, at least as new as the one you compiled with | on x64, GCC's C++ runtime, unless the extension has it linked in, as [How to make a C++ gem run on other Windows computers](ship-cpp-gems-to-windows.md) shows; on ARM64, LLVM's C++ runtime, which the ruby includes |
 | Rust | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension |
 
+On x64 Windows, an extension that imports GCC's C++ runtime, such as `libstdc++-6.dll`, loads on the computer that compiled it when MSYS2's `ucrt64\bin` is on `PATH`. An Outfit ruby doesn't search for an installed MSYS2 itself, as RubyInstaller's ruby does. Every other computer, such as a player's computer running a game, has no MSYS2, so it needs what [How to make a C++ gem run on other Windows computers](ship-cpp-gems-to-windows.md) says.
+
 ## When a Rust gem doesn't compile
 
 - **`Unable to find libclang`:** rb-sys generates its bindings to Ruby with clang. Install clang, as the table says, or set `LIBCLANG_PATH` to the folder that holds `libclang.so`. clang's headers have to be there too: with only libclang's library, the build fails with `'stdarg.h' file not found`.
