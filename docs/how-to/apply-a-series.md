@@ -75,7 +75,7 @@ error: patch failed: ext/openssl/extconf.rb:202
 error: ext/openssl/extconf.rb: patch does not apply
 ```
 
-That happens when the patch is already applied, as in that example, or when the lines it changes differ in your source. Check your source against the folder's `source.yml`, which holds the URL and SHA-256 of the Ruby release that the folder's patches are for. When you build Ruby's master, check your source's revision against the `master.yml` in the folder of master's line, which gives the revision of the day's snapshot of master that the patches are for: [Which Ruby sources a line's series apply to](../reference/patches.md#which-ruby-sources-a-lines-series-apply-to) says how far behind master that day can be.
+That happens when the patch is already applied, as in that example, or when the lines it changes differ in your source. Check your source against the folder's `source.yml`, which holds the URL and SHA-256 of the Ruby release that the folder's patches are for. When you build Ruby's master, check your source's revision against the `master.yml` in the folder of master's line, which holds the commit of master that the patches are for: [Which Ruby sources a line's series apply to](../reference/patches.md#which-ruby-sources-a-lines-series-apply-to) says how far behind master that commit can be, and how to make Ruby's source at it.
 
 ## From a build tool written in Ruby
 
