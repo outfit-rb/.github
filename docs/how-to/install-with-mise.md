@@ -2,7 +2,7 @@
 
 In this guide you install Ruby from Outfit's releases with [mise](https://mise.jdx.dev), on macOS and Linux, instead of compiling it or using another project's build.
 
-On Windows, mise installs [RubyInstaller](https://github.com/oneclick/rubyinstaller2)'s builds of Ruby, and doesn't take Outfit's. To use an Outfit ruby on Windows, download it from a release, as you do in [the tutorial](../tutorials/give-a-program-a-ruby.md).
+On Windows, mise's `ruby` installs [RubyInstaller](https://github.com/oneclick/rubyinstaller2)'s builds of Ruby, not Outfit's. [On Windows, without mise](#on-windows-without-mise) installs an Outfit ruby there with PowerShell.
 
 ## Pin a release
 
@@ -98,3 +98,44 @@ precompiled_os = "linux_musl"
 ## Check the download
 
 mise doesn't check an attestation for a download from a URL template. To have it check each download, give each Ruby entry in `mise.lock` a `checksum`. [How to pin and check a ruby](pin-and-check-a-ruby.md) has where to find each file's SHA-256.
+
+## On Windows, without mise
+
+On an x64 Windows PC, download the ruby from a release, check it, unpack it, and put its `bin` folder on your `PATH`, in PowerShell. Name the release by its tag and the version of Ruby its rubies are built from, as in [Pin a release](#pin-a-release). Type `curl.exe`, not `curl`, which in Windows PowerShell is another command:
+
+```console
+PS> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.2.2/ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz
+```
+
+Check the file against the SHA-256 that the [release's page](https://github.com/outfit-rb/builds/releases) shows beside it, putting the digits in place of `SHA256`:
+
+```console
+PS> (Get-FileHash ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz).Hash -eq "SHA256"
+True
+```
+
+When it prints `False`, don't unpack the file: it isn't the one the release published. [How to pin and check a ruby](pin-and-check-a-ruby.md#check-the-download) has more.
+
+`tar` makes one folder, `ruby-x86_64_windows_optin`. Move it to where the ruby will stay, as `outfit-ruby` in your home folder; the ruby runs from any folder it is moved to:
+
+```console
+PS> tar -xzf ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz
+PS> Move-Item ruby-x86_64_windows_optin $HOME\outfit-ruby
+```
+
+Put the folder's `bin` at the front of your account's `PATH`:
+
+```console
+PS> [Environment]::SetEnvironmentVariable("Path", "$HOME\outfit-ruby\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+```
+
+Each PowerShell window you open afterward has the change. In a new window, check which ruby runs:
+
+```console
+PS> ruby -v
+ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
+```
+
+As with mise, take the opt-in ruby unless you'll ship the default one: for the default ruby, remove `_optin` from the file's name and from the folder `tar` makes. For a ruby of Ruby's master, take it from [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev/releases) instead: [How to run your code on Ruby's master](run-on-rubys-master.md#download-a-ruby-of-rubys-master) has the tag and file name to use in the URL.
+
+To move to a newer release, delete `$HOME\outfit-ruby` with `Remove-Item -Recurse`, and repeat the steps up to the move. `PATH` already has the folder.

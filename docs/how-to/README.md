@@ -11,7 +11,7 @@ Each guide starts from a situation in your project and takes you to a result. Be
 
 ## Installing a ruby
 
-- [How to install Outfit's rubies with mise](install-with-mise.md): install the opt-in ruby, or the default ruby, from Outfit's releases with mise, for a project.
+- [How to install Outfit's rubies with mise](install-with-mise.md): install the opt-in ruby, or the default ruby, from Outfit's releases with mise, for a project; on Windows, install one with PowerShell instead.
 - [How to pin and check a ruby](pin-and-check-a-ruby.md): download the same bytes every time, and refuse anything else.
 
 ## Embedding a ruby in an app
