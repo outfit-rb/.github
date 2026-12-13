@@ -1,0 +1,58 @@
+# Each hour, keeps the docs and the profile showing the newest releases of
+# outfit-rb/builds and outfit-rb/builds-dev: the version of Ruby in each
+# file name, the tag in each pinned URL, and what the rubies print in the
+# examples. outfit-rb/build-tools' docs.yml rewrites them and pushes the
+# change to trunk with the run's token, which reaches this repository
+# alone, so neither repository that releases holds a token to this one.
+# GitHub starts no workflow for a push made with a run's token, so when
+# the run pushed, the job site starts the Site workflow, which asks
+# outfit-rb/outfit-rb.github.io to build the site again. Every workflow
+# is pinned by SHA.
+
+name: Docs
+
+on:
+  schedule:
+    # Each hour, a release of either repository reaches the docs within
+    # the hour after it, or later when GitHub starts a scheduled run late.
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  docs:
+    uses: outfit-rb/build-tools/.github/workflows/docs.yml@c64d03f1c401e94718d139812c9d15241caff10b # the commit that adds docs.yml; nothing moves this pin
+    permissions:
+      contents: write
+    with:
+      ref: c64d03f1c401e94718d139812c9d15241caff10b # the commit that adds docs.yml; nothing moves this pin
+      releases: outfit-rb/builds
+      master: outfit-rb/builds-dev
+      folders: docs profile
+
+  # workflow_dispatch starts the Site workflow on trunk, which the run's
+  # token may do with actions: write.
+  site:
+    name: Ask the site to build again
+    needs: docs
+    if: needs.docs.outputs.pushed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the Site workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Starting the Site workflow on trunk" >&2
+          timeout 60 gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref trunk

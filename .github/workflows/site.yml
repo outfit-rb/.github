@@ -10,7 +10,8 @@
 # permission a dispatch needs.
 #
 # workflow_dispatch sends the same request by hand, to check that the App
-# can reach the site's repository.
+# can reach the site's repository, and for the Docs workflow, whose push of
+# the docs, made with its run's token, starts no workflow.
 
 name: Site
 
