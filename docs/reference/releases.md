@@ -37,7 +37,7 @@ For the ruby of Ruby `VERSION` whose word is `WORD`, a release holds:
 | `ruby-VERSION.WORD.tar.gz` | the ruby, in one folder named `ruby-WORD` |
 | `ruby-VERSION.WORD.notices.txt` | every component of the ruby, with its license and the license's text |
 | `ruby-VERSION.WORD.spdx.json` | an SPDX 2.3 software bill of materials: every file of the ruby with its checksums, the components it was built from with their versions, and the libraries each compiled file needs |
-| `ruby-VERSION.WORD.lgpl-sources.tar.gz` | the source of each LGPL library in the ruby, and how Outfit's build compiled it, and for one linked into `bin/ruby`, the rest of `bin/ruby`'s object code and how to link it again; only for an opt-in ruby that holds an LGPL library |
+| `ruby-VERSION.WORD.sources.tar.gz` | the source that the licenses of the ruby's code ask it to carry: the source of each LGPL library in the ruby, and how Outfit's build compiled it, and for one linked into `bin/ruby`, the rest of `bin/ruby`'s object code and how to link it again; in a Windows ruby, also the files of Ruby's source whose code is under `GPL-1.0-or-later OR Artistic-1.0-Perl`, and the gem win32ole's `.gem`; only for a Windows ruby, and for an opt-in ruby that holds an LGPL library |
 
 For example, the x86_64 glibc Linux rubies of the newest release, the default ruby's files first:
 
@@ -48,7 +48,7 @@ ruby-4.1.0-preview2.x86_64_linux.spdx.json
 ruby-4.1.0-preview2.x86_64_linux_optin.tar.gz
 ruby-4.1.0-preview2.x86_64_linux_optin.notices.txt
 ruby-4.1.0-preview2.x86_64_linux_optin.spdx.json
-ruby-4.1.0-preview2.x86_64_linux_optin.lgpl-sources.tar.gz
+ruby-4.1.0-preview2.x86_64_linux_optin.sources.tar.gz
 ```
 
 ## A ruby folder
@@ -64,7 +64,7 @@ On macOS, Linux, and Windows, the folder holds:
 | `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` or `SSL_CERT_DIR`, or a program that embeds the ruby names another with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file); `ABI` is the folder of Ruby's standard library, as in `lib/ruby/4.1.0+8/etc/ssl/cert.pem` |
 | `notices/NOTICES.txt` | the same notices as the release's `notices.txt` |
 | `notices/sbom.spdx.json` | the same bill of materials as the release's `spdx.json` |
-| `notices/sources/` | in an opt-in ruby that holds an LGPL library, the same files as the release's `lgpl-sources.tar.gz` |
+| `notices/sources/` | in a Windows ruby, and in an opt-in ruby that holds an LGPL library, the same files as the release's `sources.tar.gz` |
 | `RUBY_DESCRIPTION` | the ruby's `RUBY_DESCRIPTION`, such as `ruby 4.1.0preview2 (2026-12-08 master 30054fe83a)` |
 
 The ruby runs from any folder it is unpacked or moved to.
