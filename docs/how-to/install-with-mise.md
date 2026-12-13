@@ -17,7 +17,7 @@ ruby = "4.1.0-preview2"
 
 [settings.ruby]
 compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.2.2/ruby-{version}.{platform}_optin.tar.gz"
+precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.3.0/ruby-{version}.{platform}_optin.tar.gz"
 ```
 <!-- SPDX-SnippetEnd -->
 
@@ -61,7 +61,7 @@ If you'll ship the default ruby, take it with mise too, so that you test your pr
 ```toml
 [settings.ruby]
 compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.2.2/ruby-{version}.{platform}.tar.gz"
+precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.3.0/ruby-{version}.{platform}.tar.gz"
 ```
 <!-- SPDX-SnippetEnd -->
 
@@ -104,7 +104,7 @@ mise doesn't check an attestation for a download from a URL template. To have it
 On an x64 Windows PC, download the ruby from a release, check it, unpack it, and put its `bin` folder on your `PATH`, in PowerShell. Name the release by its tag and the version of Ruby its rubies are built from, as in [Pin a release](#pin-a-release). Type `curl.exe`, not `curl`, which in Windows PowerShell is another command:
 
 ```console
-PS> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.2.2/ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz
+PS> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.0/ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz
 ```
 
 Check the file against the SHA-256 that the [release's page](https://github.com/outfit-rb/builds/releases) shows beside it, putting the digits in place of `SHA256`:
