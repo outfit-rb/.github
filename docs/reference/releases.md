@@ -4,7 +4,7 @@ A release of outfit-rb/builds has two rubies for every platform in [Platforms](#
 
 ## Which version of Ruby a release has
 
-Each release has rubies of the newest release of Ruby, such as 4.1.0-preview2, and of no other version. When Ruby's maintainers release a newer version, such as 4.1.1 or 4.2.0, Outfit's next release has rubies of that one instead. No release has rubies of a preview of a later version, such as 4.2.0-preview1: [Outfit's rubies of Ruby's master](../how-to/run-on-rubys-master.md) are for trying what comes next.
+Each release has rubies of the newest release of Ruby, and of no other version. When Ruby's maintainers release a newer version, such as 4.1.1 or 4.2.0, Outfit's next release has rubies of that one instead. No release has rubies of a preview of a later version, such as 4.2.0-preview1: [Outfit's rubies of Ruby's master](../how-to/run-on-rubys-master.md) are for trying what comes next.
 
 Once a release has rubies of a newer version of Ruby, no later release has rubies of an earlier one. So you get a fix in Ruby, a security fix included, in the release of Outfit whose rubies are of the version of Ruby with the fix: to get it, move to that release.
 
@@ -39,7 +39,7 @@ For the ruby of Ruby `VERSION` whose word is `WORD`, a release holds:
 | `ruby-VERSION.WORD.spdx.json` | an SPDX 2.3 software bill of materials: every file of the ruby with its checksums, the components it was built from with their versions, and the libraries each compiled file needs |
 | `ruby-VERSION.WORD.lgpl-sources.tar.gz` | the source of each LGPL library in the ruby, and how Outfit's build compiled it, and for one linked into `bin/ruby`, the rest of `bin/ruby`'s object code and how to link it again; only for an opt-in ruby that holds an LGPL library |
 
-For example, the x86_64 glibc Linux rubies of Ruby 4.1.0-preview2, the default ruby's files first:
+For example, the x86_64 glibc Linux rubies of the newest release, the default ruby's files first:
 
 ```text
 ruby-4.1.0-preview2.x86_64_linux.tar.gz
@@ -61,7 +61,7 @@ On macOS, Linux, and Windows, the folder holds:
 | `lib/` | Ruby's shared library, Ruby's standard library and gems, and static libraries of OpenSSL and libyaml; this ruby's `bin/gem` installs gems here too |
 | `include/` | the headers of Ruby, OpenSSL, and libyaml, against which a gem's native extension is compiled |
 | `libexec/cert.pem` | on macOS and Linux, [the CA certificates](#licenses), which the ruby's OpenSSL trusts on macOS and glibc Linux when the computer has none of its own, and on musl Linux unless you set `SSL_CERT_FILE` to another file; a program that embeds the ruby can name another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file) |
-| `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` to another file, or a program that embeds the ruby names another with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file); `ABI` is such as `4.1.0+8` |
+| `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` to another file, or a program that embeds the ruby names another with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file); `ABI` is the folder of Ruby's standard library, as in `lib/ruby/4.1.0+8/etc/ssl/cert.pem` |
 | `notices/NOTICES.txt` | the same notices as the release's `notices.txt` |
 | `notices/sbom.spdx.json` | the same bill of materials as the release's `spdx.json` |
 | `notices/sources/` | in an opt-in ruby that holds an LGPL library, the same files as the release's `lgpl-sources.tar.gz` |
