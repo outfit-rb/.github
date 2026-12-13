@@ -75,7 +75,12 @@ extern const char *ruby_embed_libruby_path;
 The path CRuby takes its prefix from, in place of the path of the file that holds CRuby's library, `libruby`.
 
 - **Platforms:** `ios`, `android`.
-- **Default:** `NULL`, with which CRuby takes the path of the file that holds its library, as unpatched CRuby does.
+- **Default:** `NULL`.
+- **When it is `NULL`:** CRuby takes the path of the file that holds `libruby`, as unpatched CRuby does. On `ios`, `arm64-darwin`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`, it keeps that path's prefix. On `android`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, and `aarch64-linux-musl`, CRuby also checks that the prefix holds at least one of its library folders, those of `ruby_initial_load_paths` in its source. When the prefix holds none, as when an Android app's program and `libruby` sit in the folder of native libraries, apart from the ruby's `lib/ruby`, CRuby takes its prefix from the first of these paths whose prefix holds one:
+  1. `AT_EXECFN`, the path the program was executed by, which a search of `PATH` has made whole. For a `#!` script, it is the script's path.
+  2. `argv[0]`. For a `#!` script, it is the path of the script's interpreter.
+
+  A path counts only while it leads to the file that is running, the file `/proc/self/exe` leads to. CRuby tries it with its folder's real path, so `./ruby` run inside `ROOT/bin` is `ROOT/bin/ruby`, and then through each link it leads through, one at a time, so a link in another folder leads on to `ROOT/bin/ruby`. A relative path leads from the folder the program started in, whatever `-C` or `-x` change later. CRuby takes the prefix of such a path as it does from `libruby`'s: `ROOT/bin/ruby` gives `ROOT`. When neither path gives a prefix that holds a library folder, CRuby keeps `libruby`'s. In a process that runs with `AT_SECURE` set, such as a set-user-ID program, CRuby takes neither path, since whoever starts a program chooses both. The Linux platforms have no `ruby_embed_libruby_path` to set, so their rubies always take the prefix this way. When a program sets the variable, CRuby takes that path whatever the program was started by.
 - **When to set it:** before CRuby starts, before `ruby_init`. Keep the string valid while CRuby runs.
 - **What CRuby does with it:** in a ruby built with `--enable-load-relative`, CRuby takes its prefix, and from it `RbConfig`, `$LOAD_PATH`, and where `gem` installs, from this path as it would from its library's. Give the path of the library file under the ruby's root, such as `ROOT/lib/libruby.so`. CRuby built without `--enable-load-relative` doesn't read it.
 - **Defined in:** libruby, and exported from a shared libruby.
