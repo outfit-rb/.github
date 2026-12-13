@@ -10,6 +10,8 @@ Outfit's build configures each ruby with CRuby's `--enable-load-relative`. With 
 
 On a phone, the system puts CRuby's library where it chooses, apart from the ruby's other files. So a program that embeds CRuby there tells it where the ruby's root is, with `ruby_embed_libruby_path`, before CRuby starts.
 
+On Android and Linux, the library can sit apart from the ruby's `lib/ruby` as well. An Android app's native libraries, its `ruby` program and `libruby` among them, go in one folder, apart from the ruby's files, and the app starts the program through a link in the ruby's `bin/`, such as `ROOT/bin/ruby`. The path of `libruby` then leads to a prefix that holds none of CRuby's library folders, so CRuby takes its prefix from the path the program was started by instead: `ROOT/bin/ruby` gives `ROOT`. Where the prefix from `libruby`'s path holds a library folder, CRuby keeps it, and a program that sets `ruby_embed_libruby_path` keeps that path. [When it is `NULL`](../reference/patches.md#ruby_embed_libruby_path) gives the paths CRuby tries, in order, how a path counts, and when CRuby takes none.
+
 ## The loader finds CRuby's library for each extension
 
 A native extension, such as `openssl.so`, needs CRuby's library too, and each system's dynamic loader finds a library its own way:
