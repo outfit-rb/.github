@@ -17,7 +17,7 @@ ruby = "4.1.0-preview2"
 
 [settings.ruby]
 compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v1.3.0/ruby-{version}.{platform}_optin.tar.gz"
+precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.2.2/ruby-{version}.{platform}_optin.tar.gz"
 ```
 <!-- SPDX-SnippetEnd -->
 
@@ -61,7 +61,7 @@ If you'll ship the default ruby, take it with mise too, so that you test your pr
 ```toml
 [settings.ruby]
 compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v1.3.0/ruby-{version}.{platform}.tar.gz"
+precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.2.2/ruby-{version}.{platform}.tar.gz"
 ```
 <!-- SPDX-SnippetEnd -->
 
