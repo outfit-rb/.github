@@ -1,6 +1,6 @@
 # How to run your code on Ruby's master
 
-In this guide you run your program's or gem's tests on a ruby built from Ruby's master, the next version of Ruby, before Ruby's maintainers release it. Each day, Outfit's build compiles rubies of Ruby's master from that day's snapshot of it, and Outfit's release automation publishes them in [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev), with the default ruby and the opt-in ruby for every platform.
+In this guide you run your program's or gem's tests on a ruby built from Ruby's master, the next version of Ruby, before Ruby's maintainers release it. Each day, Outfit's automation records the newest commit of Ruby's master, builds rubies of that commit, and publishes them in a release of [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev): the default ruby and the opt-in ruby of each platform whose ruby built and passed its checks. For each platform whose ruby a release lacks, outfit-rb/builds-dev has an open issue that says what failed.
 
 ## Download a ruby of Ruby's master
 
