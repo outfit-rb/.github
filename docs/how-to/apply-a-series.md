@@ -50,13 +50,13 @@ The tree doesn't have to be a git repository. Then configure and build CRuby as 
 
 ## Apply the platform's patches to OpenSSL's source
 
-The patches to `openssl.rb` tell OpenSSL where a ruby's CA certificates are, for an OpenSSL with the platform's patches. So patch OpenSSL's source too, before you build the OpenSSL that CRuby's openssl extension links. In outfit-rb/patches, open `openssl` and the folder for the line of OpenSSL you build, such as `openssl/3.5` for OpenSSL 3.5, and its `series.yml`, then run `git apply` on each patch on your platform's list, in order, in the tree of OpenSSL's source:
+On most platforms, the patch to `openssl.rb` points OpenSSL at a ruby's CA certificates only where OpenSSL, with the platform's patches, finds none of the computer's. So patch OpenSSL's source too, before you build the OpenSSL that CRuby's openssl extension links. In outfit-rb/patches, open `openssl` and the folder for the line of OpenSSL you build, such as `openssl/3.5` for OpenSSL 3.5, and its `series.yml`. Windows' list there is empty, `x64-mingw-ucrt: []`, so you build OpenSSL for Windows from its source as it is. For a platform whose list has patches, such as `x86_64-linux-musl`, run `git apply` on each patch on the list, in order, in the tree of OpenSSL's source:
 
 ```console
 $ cd openssl-3.5.10
-$ git apply -v ../patches/openssl/3.5/portable-ruby-ssl-cert-file.patch
-Checking patch include/internal/common.h...
-Applied patch include/internal/common.h cleanly.
+$ git apply -v ../patches/openssl/3.5/system-default-cert-paths.patch
+Checking patch crypto/x509/x509_def.c...
+Applied patch crypto/x509/x509_def.c cleanly.
 ```
 
 Then configure and build OpenSSL as you would without the patches. Check your source against the folder's `source.yml`, which holds the URL and SHA-256 of the OpenSSL release that the folder's patches are for.

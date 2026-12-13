@@ -24,8 +24,10 @@ A native extension, such as `openssl.so`, needs CRuby's library too, and each sy
 
 OpenSSL looks for the CA certificates it trusts at paths written into it when it was built, and those paths are wrong once a ruby moves. So each ruby includes the Common CA Database's root certificates that Mozilla trusts for TLS, as the file `cert.pem`, and its `openssl.rb` tells OpenSSL where they are before OpenSSL loads:
 
-- On macOS and glibc Linux, OpenSSL trusts the computer's certificates, as a native program's does, and the ruby's only on a computer that has none.
-- On musl Linux, Windows, and the phones, OpenSSL trusts the ruby's certificates, unless you set `SSL_CERT_FILE` to another file.
+- On macOS, Linux, and Android, OpenSSL trusts the computer's certificates, as a native program's does, and the ruby's only on a computer that has none.
+- On iOS and Windows, OpenSSL trusts the ruby's certificates.
+
+On every platform, a file you name in `SSL_CERT_FILE`, or a folder in `SSL_CERT_DIR`, comes first.
 
 A program that embeds a ruby can name the CA certificate file itself, with `ruby_embed_ssl_cert_file`, before CRuby starts. OpenSSL then trusts that file, on every platform, whatever the environment holds, so the program decides whether `SSL_CERT_FILE` can name another. `openssl.rb` still sets what it sets in `ENV` for a ruby's `bin/ruby`, so the Ruby code sees the same `ENV` either way. [What a program that embeds a patched ruby sets](../reference/patches.md#ruby_embed_ssl_cert_file) describes the variable.
 

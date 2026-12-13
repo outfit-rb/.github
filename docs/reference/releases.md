@@ -60,8 +60,8 @@ On macOS, Linux, and Windows, the folder holds:
 | `bin/` | `ruby` (`ruby.exe` and `rubyw.exe` on Windows), and the commands of Ruby's default and bundled gems, such as `gem`, `bundle`, and `irb`; on Windows, also Ruby's DLL, such as `x64-ucrt-ruby410.dll`, and the DLLs a gem's native extension can import that Windows lacks: `libz-1.dll` and `libffi-8.dll`, and on ARM64 `libc++.dll` and `libunwind.dll` |
 | `lib/` | Ruby's shared library, Ruby's standard library and gems, and static libraries of OpenSSL and libyaml; this ruby's `bin/gem` installs gems here too |
 | `include/` | the headers of Ruby, OpenSSL, and libyaml, against which a gem's native extension is compiled |
-| `libexec/cert.pem` | on macOS and Linux, [the CA certificates](#licenses), which the ruby's OpenSSL trusts on macOS and glibc Linux when the computer has none of its own, and on musl Linux unless you set `SSL_CERT_FILE` to another file; a program that embeds the ruby can name another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file) |
-| `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` to another file, or a program that embeds the ruby names another with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file); `ABI` is the folder of Ruby's standard library, as in `lib/ruby/4.1.0+8/etc/ssl/cert.pem` |
+| `libexec/cert.pem` | on macOS and Linux, [the CA certificates](#licenses), which the ruby's OpenSSL trusts when the computer has no CA certificate file, unless you set `SSL_CERT_FILE` or `SSL_CERT_DIR`; a program that embeds the ruby can name another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file) |
+| `lib/ruby/ABI/etc/ssl/cert.pem` | on Windows, [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless you set `SSL_CERT_FILE` or `SSL_CERT_DIR`, or a program that embeds the ruby names another with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file); `ABI` is the folder of Ruby's standard library, as in `lib/ruby/4.1.0+8/etc/ssl/cert.pem` |
 | `notices/NOTICES.txt` | the same notices as the release's `notices.txt` |
 | `notices/sbom.spdx.json` | the same bill of materials as the release's `spdx.json` |
 | `notices/sources/` | in an opt-in ruby that holds an LGPL library, the same files as the release's `lgpl-sources.tar.gz` |
@@ -80,7 +80,7 @@ On Windows, a gem's extension finds the DLLs in `bin\` when `bin\ruby.exe` loads
 | `OutfittedRuby.framework` | Ruby's shared library, under the install name `@rpath/OutfittedRuby.framework/OutfittedRuby`, and its headers |
 | `lib/ruby/` | Ruby's standard library and gems, with each extension a dynamic library at its path |
 | `include/` | the headers of Ruby, OpenSSL, and libyaml |
-| `libexec/cert.pem` | [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless the app names another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file), or sets `SSL_CERT_FILE` to one |
+| `libexec/cert.pem` | [the CA certificates](#licenses), which the ruby's OpenSSL trusts unless the app names another file with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file), or sets `SSL_CERT_FILE` or `SSL_CERT_DIR` |
 | `outfit.links` | a line for Ruby's library and each extension: the name of the framework to make it into in an app, a tab, and its path in the slice |
 | `privacy/` | `NAME.xcprivacy`, the privacy manifest for the framework `NAME`, for each extension built with a library that Apple asks a privacy manifest for |
 

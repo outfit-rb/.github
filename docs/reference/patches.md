@@ -120,7 +120,7 @@ The CA certificate file that the openssl extension's OpenSSL trusts by default, 
 - **Default:** `NULL`, with which OpenSSL takes its default certificate file, as with unpatched CRuby.
 - **When to set it:** before CRuby starts, before `ruby_init`. Keep the string valid while CRuby runs, and don't change it.
 - **What CRuby does with it:** `OpenSSL::X509::Store#set_default_paths` loads the certificates in this file in place of OpenSSL's default certificate file, and `OpenSSL::X509::DEFAULT_CERT_FILE` is this path. So OpenSSL trusts them for every connection that verifies against the default store, such as those of `Net::HTTP` and RubyGems, and those of an `OpenSSL::SSL::SSLContext` whose `set_params` is given no `ca_file`, `ca_path`, or `cert_store`.
-- **The environment:** OpenSSL takes this file whatever `SSL_CERT_FILE` or `PORTABLE_RUBY_SSL_CERT_FILE` holds, and CRuby puts nothing in `ENV` for it. OpenSSL still looks in its default certificate folder too, `OpenSSL::X509::DEFAULT_CERT_DIR`, or the folder in `SSL_CERT_DIR`.
+- **The environment:** OpenSSL takes this file whatever `SSL_CERT_FILE` holds, and CRuby puts nothing in `ENV` for it. OpenSSL still looks in its default certificate folder too, `OpenSSL::X509::DEFAULT_CERT_DIR`, or the folder in `SSL_CERT_DIR`.
 - **A file OpenSSL can't read:** the store gets no certificates from it, and `set_default_paths` raises nothing, as with OpenSSL's default file. Connections that verify against the default store then fail.
 - **Read by:** the openssl extension in CRuby's source. A newer version of the openssl gem, installed in its place, doesn't read it.
 - **Defined in:** libruby, and exported from a shared libruby. `RUBY_EXTERN`, from `ruby.h`, is `extern`, and on Windows `extern __declspec(dllimport)`, as a variable that a program takes from a DLL needs. A program that loads libruby when it runs, rather than linking it, sets the variable through the address that `dlsym` gives for its name, or `GetProcAddress` on Windows.
@@ -147,40 +147,45 @@ name_ca_file(const char *bundle)
 ```
 <!-- SPDX-SnippetEnd -->
 
-## What a patched OpenSSL reads
+## Where a patched ruby's OpenSSL finds CA certificates
 
-### `PORTABLE_RUBY_SSL_CERT_FILE`
+A ruby built with these patches trusts by default the CA certificates of the first of these that it finds, on every platform:
 
-An environment variable: the CA certificate file that OpenSSL takes by default, in place of the one in `SSL_CERT_FILE`, which it doesn't read.
+1. The file in `SSL_CERT_FILE`, or the folder in `SSL_CERT_DIR`, when either is set and not empty.
+2. The computer's CA certificate file: the first of these that the process can read, on every platform but `ios`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`:
+   1. `/etc/ssl/certs/ca-certificates.crt`
+   2. `/etc/pki/tls/certs/ca-bundle.crt`
+   3. `/etc/ssl/ca-bundle.pem`
+   4. `/etc/ssl/cert.pem`
+3. The ruby's own file: `libexec/cert.pem`, two folders above the ruby's `bin/ruby`, or on Windows `etc/ssl/cert.pem` in Ruby's library folder, `RbConfig::CONFIG["rubylibdir"]`.
 
-- **Platforms:** `ios`, `android`, `x64-mingw-ucrt`, `aarch64-mingw-ucrt`, `x86_64-linux-musl`, and `aarch64-linux-musl`, with `openssl/3.5/portable-ruby-ssl-cert-file.patch`.
-- **Set:** OpenSSL takes the file at that path, and no file when the path is empty.
-- **Unset:** OpenSSL takes the default file compiled into it.
-- **Who sets it:** in Outfit's rubies, `openssl.rb`, before CRuby loads the extension, to the file in `SSL_CERT_FILE` when that is set, and otherwise to the file the ruby carries: `libexec/cert.pem`, two folders above the ruby's `bin/ruby`, or on Windows `etc/ssl/cert.pem` in Ruby's library folder (`4.1/openssl-bundled-cert-file.patch`, `4.1/openssl-windows-bundled-cert-file.patch`). Every child process inherits it, as with any environment variable, and no other program's OpenSSL reads it.
-- **On Android,** OpenSSL reads no environment variable in an app, so the Android ruby's openssl extension reads this one itself, as [What the Android ruby's openssl extension reads](#what-the-android-rubys-openssl-extension-reads) describes.
+A program that embeds the ruby and sets [`ruby_embed_ssl_cert_file`](#ruby_embed_ssl_cert_file) has OpenSSL take that file in place of all three.
 
-### The default CA certificate file and folder on macOS and glibc Linux
+### The computer's file
 
-With `openssl/3.5/system-default-cert-paths.patch`, each time a program asks, OpenSSL's default CA certificate file is the first of these that the process can read, and the file compiled into it when it can read none:
+With `openssl/3.5/system-default-cert-paths.patch`, each time a program asks, OpenSSL's default CA certificate file is the first of the four files that the process can read, and the file compiled into it when it can read none. Its default folder is the first of `/etc/ssl/certs` and `/etc/pki/tls/certs` that the process can read, and the folder compiled into it when it can read neither. `SSL_CERT_FILE` and `SSL_CERT_DIR` still name a file and a folder in their place.
 
-1. `/etc/ssl/certs/ca-certificates.crt`
-2. `/etc/pki/tls/certs/ca-bundle.crt`
-3. `/etc/ssl/ca-bundle.pem`
-4. `/etc/ssl/cert.pem`
+- **Platforms:** `arm64-darwin`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, `aarch64-linux-musl`, and `android`.
+- **On iOS:** OpenSSL isn't patched. An app on an iPhone can't read the computer's files, and an app in the iOS Simulator reads the Mac's, so the iOS ruby looks at none of them, in the Simulator too.
+- **On Windows:** OpenSSL isn't patched. Windows keeps its CA certificates in its certificate store, not in any of the four files.
 
-Its default folder is the first of `/etc/ssl/certs` and `/etc/pki/tls/certs` that the process can read, and the folder compiled into it when it can read neither. `SSL_CERT_FILE` and `SSL_CERT_DIR` still name a file and a folder in their place.
+### The ruby's own file
 
-On a computer with none of the four files, a ruby's `openssl.rb`, before CRuby loads the extension, sets `SSL_CERT_FILE` to the ruby's `libexec/cert.pem` when that file exists and neither `SSL_CERT_FILE` nor `SSL_CERT_DIR` is set and not empty (`4.1/openssl-bundled-cert-file-fallback.patch`).
+Before CRuby loads the openssl extension, `openssl.rb` sets `SSL_CERT_FILE` to the ruby's own file when that file exists, `SSL_CERT_FILE` and `SSL_CERT_DIR` are each unset or empty, and, on a platform that looks at the computer's files, the computer has none of the four:
+
+| Platforms | Patch |
+| - | - |
+| `arm64-darwin`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, `aarch64-linux-musl`, `android` | `4.1/openssl-bundled-cert-file-fallback.patch` |
+| `ios` | `4.1/openssl-bundled-cert-file.patch` |
+| `x64-mingw-ucrt`, `aarch64-mingw-ucrt` | `4.1/openssl-windows-bundled-cert-file.patch` |
+
+So wherever a ruby trusts its own file, `ENV["SSL_CERT_FILE"]` holds that file's path after `require "openssl"`, and every process the ruby starts inherits it, as with any environment variable. `openssl.rb` sets the same in a program that embeds the ruby as in the ruby's `bin/ruby`, whatever file `ruby_embed_ssl_cert_file` holds.
 
 ## What the Android ruby's openssl extension reads
 
-### `PORTABLE_RUBY_SSL_CERT_FILE`
-
-An environment variable: the CA certificate file the openssl extension's OpenSSL trusts by default on Android, where OpenSSL itself reads no environment variable in an app.
+OpenSSL ignores every environment variable in a process whose `AT_SECURE` is set, as every Android app's is. With `4.1/openssl-android-default-cert-file.patch`, the Android ruby's openssl extension reads `SSL_CERT_FILE` and `SSL_CERT_DIR` itself, and has OpenSSL take the file and the folder they hold, so that they come first in an app, as on every other platform.
 
 - **Platforms:** `android`.
-- **When it's read:** each time OpenSSL asks for its default certificate file, such as when an `OpenSSL::X509::Store` sets its default paths, and once when CRuby loads the extension, for `OpenSSL::X509::DEFAULT_CERT_FILE`.
-- **Set and not empty:** OpenSSL takes the file at that path.
-- **Unset or empty:** OpenSSL takes the default file compiled into it.
-- **Who sets it:** in Outfit's rubies, `openssl.rb`, before CRuby loads the extension, to `SSL_CERT_FILE` or to the `libexec/cert.pem` beside the ruby. Every child process inherits it, as with any environment variable.
-- **A program that embeds the ruby** names its CA certificate file with [`ruby_embed_ssl_cert_file`](#ruby_embed_ssl_cert_file) instead, which OpenSSL takes whatever the environment holds.
+- **When they're read:** each time OpenSSL asks for its default certificate file or folder, such as when an `OpenSSL::X509::Store` sets its default paths, and once when CRuby loads the extension, for `OpenSSL::X509::DEFAULT_CERT_FILE` and `OpenSSL::X509::DEFAULT_CERT_DIR`.
+- **Set and not empty:** OpenSSL takes the file or the folder at that path.
+- **Unset or empty:** OpenSSL takes its default file or folder, as `system-default-cert-paths.patch` makes it.
