@@ -25,4 +25,4 @@ Each guide starts from a situation in your project and takes you to a result. Be
 
 ## Trying the next Ruby
 
-- [How to run your code on Ruby's master](run-on-rubys-master.md): download the newest ruby of Ruby's master, and run your tests with it.
+- [How to run your code on Ruby's master](run-on-rubys-master.md): download a day's ruby of Ruby's master, and run your tests with it.
