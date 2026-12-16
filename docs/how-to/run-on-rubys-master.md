@@ -10,7 +10,7 @@ Each command downloads from the release of outfit-rb/builds-dev whose tag is in 
 <summary><strong>macOS (Apple silicon)</strong></summary>
 
 ```console
-% curl -LO https://github.com/outfit-rb/builds-dev/releases/download/v0.2.13/ruby-4.1.0-dev.macos.tar.gz
+% curl -LO https://github.com/outfit-rb/builds-dev/releases/download/v0.2.14/ruby-4.1.0-dev.macos.tar.gz
 % tar -xzf ruby-4.1.0-dev.macos.tar.gz
 % ruby-macos/bin/ruby -v
 ruby 4.1.0dev (2026-12-16 master a616f0053a) +PRISM [arm64-darwin25]
@@ -22,7 +22,7 @@ ruby 4.1.0dev (2026-12-16 master a616f0053a) +PRISM [arm64-darwin25]
 <summary><strong>Windows (x64), in PowerShell</strong></summary>
 
 ```console
-PS> curl.exe -LO https://github.com/outfit-rb/builds-dev/releases/download/v0.2.13/ruby-4.1.0-dev.x86_64_windows.tar.gz
+PS> curl.exe -LO https://github.com/outfit-rb/builds-dev/releases/download/v0.2.14/ruby-4.1.0-dev.x86_64_windows.tar.gz
 PS> tar -xzf ruby-4.1.0-dev.x86_64_windows.tar.gz
 PS> .\ruby-x86_64_windows\bin\ruby -v
 ruby 4.1.0dev (2026-12-16 master a616f0053a) +PRISM [x64-mingw-ucrt]
@@ -34,7 +34,7 @@ ruby 4.1.0dev (2026-12-16 master a616f0053a) +PRISM [x64-mingw-ucrt]
 <summary><strong>Linux (x64)</strong></summary>
 
 ```console
-$ curl -LO https://github.com/outfit-rb/builds-dev/releases/download/v0.2.13/ruby-4.1.0-dev.x86_64_linux.tar.gz
+$ curl -LO https://github.com/outfit-rb/builds-dev/releases/download/v0.2.14/ruby-4.1.0-dev.x86_64_linux.tar.gz
 $ tar -xzf ruby-4.1.0-dev.x86_64_linux.tar.gz
 $ ruby-x86_64_linux/bin/ruby -v
 ruby 4.1.0dev (2026-12-16 master a616f0053a) +PRISM [x86_64-linux]
