@@ -58,7 +58,7 @@ For a gem whose extension uses a system library, such as `pg` with libpq, you al
 
 ## Compile a Rust gem on x64 Windows
 
-rb-sys compiles a Rust extension for `x64-mingw-ucrt` with Rust's `x86_64-pc-windows-gnu` target, linked by MSYS2's UCRT64 `gcc`, and generates its bindings to Ruby with libclang. This example compiles `commonmarker` 3.0.1 from source into an x64 Outfit ruby. Install clang in an MSYS2 UCRT64 shell, then compile in PowerShell with `LIBCLANG_PATH` set to the folder that holds `libclang.dll`:
+rb-sys compiles a Rust extension for `x64-mingw-ucrt` with Rust's `x86_64-pc-windows-gnu` target, linked by MSYS2's UCRT64 `gcc`, and generates its bindings to Ruby with libclang. This example compiles `commonmarker` 3.0.1 from source into an x64 Outfit ruby. Install clang in an MSYS2 UCRT64 shell, then compile in PowerShell with `LIBCLANG_PATH` naming the folder that holds `libclang.dll`:
 
 ```console
 $ pacman -S --needed mingw-w64-ucrt-x86_64-clang
