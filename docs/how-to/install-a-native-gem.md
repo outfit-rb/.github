@@ -52,27 +52,9 @@ Either form of a gem, with an extension in C, C++, or Rust, loads in the default
 | - | - | - | - |
 | C | Xcode's command-line tools: run `xcode-select --install` once | the system's GCC and `make`, such as Debian's `build-essential` | MSYS2's UCRT64 toolchain on x64, or CLANGARM64 on ARM64, with its `bin` first on `PATH` |
 | C++ | the same as C | the same as C, with the system's `g++` | the same as C; x64 uses the toolchain's `g++` |
-| Rust | Rust, 1.75 or later for gems built with rb-sys, through [rustup](https://rustup.rs), and Xcode's command-line tools for clang | Rust, as on macOS, and clang with libclang and its headers, such as Debian's `clang` and `libclang-dev` | On x64, MSYS2's UCRT64 toolchain as for C, its `mingw-w64-ucrt-x86_64-clang` package, and `LIBCLANG_PATH` set to its `ucrt64\bin`; with no Rust on `PATH`, rb-sys installs Rust's `x86_64-pc-windows-gnu` toolchain itself, as [Compile a Rust gem on x64 Windows](#compile-a-rust-gem-on-x64-windows) shows |
+| Rust | Rust, 1.75 or later for gems built with rb-sys, through [rustup](https://rustup.rs), and Xcode's command-line tools for clang | Rust, as on macOS, and clang with libclang and its headers, such as Debian's `clang` and `libclang-dev` | |
 
 For a gem whose extension uses a system library, such as `pg` with libpq, you also need that library's development files, as with any Ruby.
-
-## Compile a Rust gem on x64 Windows
-
-rb-sys compiles a Rust extension for `x64-mingw-ucrt` with Rust's `x86_64-pc-windows-gnu` target, linked by MSYS2's UCRT64 `gcc`, and generates its bindings to Ruby with libclang. This example compiles `commonmarker` 3.0.1 from source into an x64 Outfit ruby. Install clang in an MSYS2 UCRT64 shell, then compile in PowerShell with `LIBCLANG_PATH` naming the folder that holds `libclang.dll`:
-
-```console
-$ pacman -S --needed mingw-w64-ucrt-x86_64-clang
-```
-
-```console
-PS> $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
-PS> $env:LIBCLANG_PATH = "C:\msys64\ucrt64\bin"
-PS> .\ruby-x86_64_windows\bin\gem install commonmarker -v 3.0.1 --platform ruby
-```
-
-`--platform ruby` takes the gem's source, whatever precompiled forms it has. Put the ruby in a short path: rb-sys installs Rust, and builds the extension, in folders under the gem's.
-
-The clang package brings GCC with it, so it also installs the toolchain that the table lists for C. clang-sys, which finds libclang for rb-sys, searches `C:\MSYS*\MinGW*\lib` and not `ucrt64\bin`, so without `LIBCLANG_PATH` the build stops with `Unable to find libclang`. Replace `C:\msys64` with the folder of your MSYS2.
 
 ## When you ship a compiled extension
 
@@ -88,5 +70,5 @@ On x64 Windows, an extension that imports GCC's C++ runtime, such as `libstdc++-
 
 ## When a Rust gem doesn't compile
 
-- **`Unable to find libclang`:** rb-sys generates its bindings to Ruby with clang. Install clang, as the table says, or set `LIBCLANG_PATH` to the folder that holds `libclang.so`, or `libclang.dll` on Windows. clang's headers have to be there too: with only libclang's library, the build fails with `'stdarg.h' file not found`.
+- **`Unable to find libclang`:** rb-sys generates its bindings to Ruby with clang. Install clang, as the table says, or set `LIBCLANG_PATH` to the folder that holds `libclang.so`. clang's headers have to be there too: with only libclang's library, the build fails with `'stdarg.h' file not found`.
 - **`field has incomplete type` in `rb-sys`'s `wrapper.h`:** the gem's version of rb-sys predates the ruby's version of Ruby. Install a newer release of the gem, or a precompiled one.
