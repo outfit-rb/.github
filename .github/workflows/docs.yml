@@ -30,11 +30,11 @@ defaults:
 
 jobs:
   docs:
-    uses: outfit-rb/build-tools/.github/workflows/docs.yml@c64d03f1c401e94718d139812c9d15241caff10b # the commit that adds docs.yml; nothing moves this pin
+    uses: outfit-rb/build-tools/.github/workflows/docs.yml@29c424e98714d48f9466074b63c62a1fa4b2e5f8 # v0.19.9; nothing moves this pin
     permissions:
       contents: write
     with:
-      ref: c64d03f1c401e94718d139812c9d15241caff10b # the commit that adds docs.yml; nothing moves this pin
+      ref: 29c424e98714d48f9466074b63c62a1fa4b2e5f8 # v0.19.9; nothing moves this pin
       releases: outfit-rb/builds
       master: outfit-rb/builds-dev
       folders: docs profile
