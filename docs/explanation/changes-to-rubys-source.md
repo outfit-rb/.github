@@ -1,6 +1,6 @@
 # About Outfit's changes to Ruby's source
 
-On most computers, you can build CRuby from Ruby's source as Ruby's maintainers publish it, and run it. On iOS, on Android, and on Windows with MSYS2's toolchains, you can't: a configure check refuses the target, the system ends the process at a library call it forbids, or CRuby loses the characters of a path that the console's code page can't hold. Most patches here hold the change for one such problem, and each patch's header says what goes wrong without it.
+On most computers, you can build CRuby from Ruby's source as Ruby's maintainers publish it, and run it. On iOS, on Android, and on Windows with MSYS2's toolchains, you can't: a configure check refuses the target, the system ends the process at a library call it forbids, or CRuby loses the characters of a path that its locale's code page can't hold (the console's code page when the process has a console, the ANSI code page when it has none). Most patches here hold the change for one such problem, and each patch's header says what goes wrong without it.
 
 A ruby for macOS or Linux builds and runs from Ruby's source as published, and takes patches for other reasons: the CA certificates that its OpenSSL trusts, and on Linux, how CRuby finds its prefix, which [About rubies that run from any folder](rubies-that-run-from-any-folder.md#crubys-prefix-comes-from-the-path-of-its-library) describes.
 
