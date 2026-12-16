@@ -70,9 +70,32 @@ PS> $env:LIBCLANG_PATH = "C:\msys64\ucrt64\bin"
 PS> .\ruby-x86_64_windows\bin\gem install commonmarker -v 3.0.1 --platform ruby
 ```
 
-`--platform ruby` takes the gem's source, whatever precompiled forms it has. Put the ruby in a short path: rb-sys installs Rust, and builds the extension, in folders under the gem's.
+`--platform ruby` takes the gem's source, whatever precompiled forms it has. rb-sys installs Rust, and builds the extension, in folders under the gem's, so [keep the ruby's folder short](#keep-paths-under-260-characters-on-windows).
 
 The clang package brings GCC with it, so it also installs the toolchain that the table lists for C. clang-sys, which finds libclang for rb-sys, searches `C:\MSYS*\MinGW*\lib` and not `ucrt64\bin`, so without `LIBCLANG_PATH` the build stops with `Unable to find libclang`. Replace `C:\msys64` with the folder of your MSYS2.
+
+## Keep paths under 260 characters on Windows
+
+Windows' `MAX_PATH` is 260 characters, and the tools that build a Rust extension, such as MSYS2's `dlltool.exe`, fail on a path that long. Windows' `LongPathsEnabled` setting doesn't change that. RubyGems builds a gem's extension in the gem's folder, which is inside the ruby's folder, under `lib\ruby\gems`, so a ruby unpacked deep in a folder tree fails the build. With `commonmarker` 3.0.1 the failure is:
+
+```text
+dlltool.exe: Can't open def file: C:\...\ext\commonmarker\target\release\build\windows-sys/763e495d421606ea\out\rustcPj5ORi\api-ms-win-core-file-fromapp-l1-1-0.dll_imports.def
+```
+
+That file's path is the ruby's folder plus 181 characters. A ruby in a folder of 70 characters compiled `commonmarker`, and one in a folder of 79 failed on a path of exactly 260. A ruby in a folder of 110 characters or more fails earlier, with `The directory name is invalid. (os error 267)` or `The system cannot find the path specified. (os error 3)` from `rustc.exe`. A gem with a longer name than `commonmarker` needs a shorter folder.
+
+Keep the paths short in either of two ways. Unpack the ruby into a short folder, such as `C:\rb`, and run its `gem` from there:
+
+```console
+PS> C:\rb\ruby-x86_64_windows\bin\gem install commonmarker -v 3.0.1 --platform ruby
+```
+
+Or leave the ruby where it is, and set `GEM_HOME` to a short folder, in every PowerShell session that installs a gem or runs a program that loads it:
+
+```console
+PS> $env:GEM_HOME = "C:\gems"
+PS> .\ruby-x86_64_windows\bin\gem install commonmarker -v 3.0.1 --platform ruby
+```
 
 ## When you ship a compiled extension
 
@@ -89,4 +112,5 @@ On x64 Windows, an extension that imports GCC's C++ runtime, such as `libstdc++-
 ## When a Rust gem doesn't compile
 
 - **`Unable to find libclang`:** rb-sys generates its bindings to Ruby with clang. Install clang, as the table says, or set `LIBCLANG_PATH` to the folder that holds `libclang.so`, or `libclang.dll` on Windows. clang's headers have to be there too: with only libclang's library, the build fails with `'stdarg.h' file not found`.
+- **`dlltool.exe: Can't open def file`, `The directory name is invalid`, or `The system cannot find the path specified` on Windows:** a path in the build reaches 260 characters. [Keep paths under 260 characters on Windows](#keep-paths-under-260-characters-on-windows).
 - **`field has incomplete type` in `rb-sys`'s `wrapper.h`:** the gem's version of rb-sys predates the ruby's version of Ruby. Install a newer release of the gem, or a precompiled one.
