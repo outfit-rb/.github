@@ -7,7 +7,7 @@ A build script or CI job that downloads a ruby should get the same bytes every t
 GitHub answers a `latest` link with the file from whichever release is newest when you ask, so you get a different file from the same link after each release. Pin a release by its tag in the URL instead:
 
 ```text
-https://github.com/outfit-rb/builds/releases/download/v0.3.8/ruby-4.1.0-preview2.x86_64_linux.tar.gz
+https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.x86_64_linux.tar.gz
 ```
 
 Every release stays on GitHub with all its files, so GitHub keeps serving a pinned URL.
