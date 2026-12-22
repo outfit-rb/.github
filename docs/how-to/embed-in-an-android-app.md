@@ -1,58 +1,256 @@
-# How to embed a ruby in an Android app
+# How to embed Ruby in an Android app
 
-In this guide you put Outfit's Android ruby into a Gradle project, so that the app runs Ruby code on phones and emulators with `arm64-v8a` or `x86_64`. You need an app module with native code, built with the NDK, that you call through JNI.
+This guide shows you how to put Outfit's Android ruby in an app, and run a Ruby script in it. It works in an existing Android Studio or Gradle project whose module is `app`, in Kotlin. The commands are for macOS and Linux. The ruby has code for the ABIs `arm64-v8a` and `x86_64`, so it runs on phones and in emulators, and needs [Android 14 or later](../reference/releases.md#platforms).
 
-## Add the AAR
+Android installs an app's compiled code in one folder, and lets the app write its other files in another. Ruby expects both in one place. So the app unpacks Ruby's library into its files the first time it starts, with links there to the compiled code.
 
-Download `ruby-VERSION.android.tar.gz` from [the newest release](https://github.com/outfit-rb/builds/releases/latest), and unpack it. Add `ruby-android/OutfittedRuby.aar` to the app module's dependencies. It holds CRuby's shared library, `libruby.so`, the `ruby` program, as `librubyexe.so`, and each of CRuby's extensions, as native libraries for both ABIs, which the package installer extracts.
+## Add the ruby to the project
 
-## Ship the ruby's root
+Run these in the project's folder.
 
-`ruby-android` is the ruby's root: beside the AAR, it holds `bin/`, `include/`, `lib/`, `libexec/`, `notices/`, and `outfit.links`. Pack `bin/`, `lib/`, `libexec/`, and `outfit.links` into the app as an asset, and unpack them into a folder in the app's storage, such as `filesDir/ruby`, the first time the app starts.
+1. Download the ruby, check it, and unpack it:
 
-## Link the ruby's files to the extracted libraries
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```sh
+   curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.android.tar.gz
+   curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+   sha256sum -c --ignore-missing SHA256SUMS
+   tar -xzf ruby-4.1.0-preview2.android.tar.gz
+   ```
+   <!-- SPDX-SnippetEnd -->
 
-The package installer extracts native libraries into a folder it chooses anew with each install, so CRuby's library and its extensions can't sit where CRuby looks for them. `outfit.links` lists them, a line each: the ABI, the native library's file name, and the path under the root, separated by tabs. At every start, for each line of the device's ABI, make the path under the root a symbolic link to that file in the app's `nativeLibraryDir`, replacing any link from an earlier install.
+2. Put its native libraries, which are in `OutfittedRuby.aar`, among your app's:
 
-Make `bin/ruby` under the root a link to `librubyexe.so` in `nativeLibraryDir` the same way. `outfit.links` doesn't list it, and `RbConfig.ruby` gives that path, where a program that starts `ruby` looks for it.
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```sh
+   unzip -q ruby-android/OutfittedRuby.aar 'jni/*' -d ruby-android
+   mkdir -p app/src/main/jniLibs
+   cp -R ruby-android/jni/arm64-v8a ruby-android/jni/x86_64 app/src/main/jniLibs/
+   ```
+   <!-- SPDX-SnippetEnd -->
 
-## Compile against CRuby
+   They are native libraries here, and not a dependency on the AAR, so that your C code can link with `libruby.so`.
 
-Compile your native code with CRuby's headers on its include path: `include/ruby-4.1.0+8` from `ruby-android`, and, inside it, the folder for the ABI being built, `aarch64-linux-android` for `arm64-v8a` or `x86_64-linux-android` for `x86_64`. Link it against that ABI's `libruby.so`, which the AAR holds as `jni/arm64-v8a/libruby.so` and `jni/x86_64/libruby.so`.
+## Add your Ruby code
 
-## Start CRuby
+Make a folder named `program` in the project's folder, and save this in it as `main.rb`:
 
-Start CRuby on a thread you make with a large stack, such as 64 MB. Before CRuby starts, set `ruby_embed_libruby_path` to the root's `lib/libruby.so`, so that CRuby finds the ruby's standard library and certificates under the root:
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```ruby
+require "json"
 
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```c
-#include <ruby.h>
-
-extern const char *ruby_embed_libruby_path;
-
-int run_ruby(const char *root_libruby, int argc, char **argv)
-{
-    ruby_embed_libruby_path = root_libruby;
-    ruby_sysinit(&argc, &argv);
-    RUBY_INIT_STACK;
-    ruby_init();
-    return ruby_run_node(ruby_options(argc, argv));
-}
+facts = { ruby: RUBY_DESCRIPTION, encoding: Encoding.default_external, home: Dir.home }
+File.write(File.join(Dir.home, "output.json"), JSON.generate(facts))
 ```
 <!-- SPDX-SnippetEnd -->
 
-Pass `argv` as the `ruby` command would take it, such as `{"ruby", "/data/user/0/com.example.app/files/ruby/main.rb"}`.
+Android discards what an app prints, so this script writes a file.
 
-Android discards what your Ruby code writes to standard output and standard error in an app. To see it, send both to logcat, or read them from pipes.
+If your code uses gems, install them into that folder from a `Gemfile` there, with a ruby of the same version on your computer. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. The gems have to be written in Ruby alone, since nothing here compiles one for Android.
 
-## Run the commands of gems
+Pack Ruby's library and your code into one asset, and do it again whenever either changes:
 
-Android runs only native libraries in an app, never a script among its files, so a gem's command in `bin/` can't be the wrapper, a Ruby file, that RubyGems wrote for it. To let a program run a gem's command, such as `rake`:
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```sh
+mkdir -p app/src/main/assets
+rm -f app/src/main/assets/ruby.zip
+(cd ruby-android && zip -qr ../app/src/main/assets/ruby.zip lib libexec outfit.links)
+zip -qr app/src/main/assets/ruby.zip program
+```
+<!-- SPDX-SnippetEnd -->
 
-1. Move the wrapper RubyGems wrote for the command out of `bin/`, to a folder you choose in the root.
-2. Make the command's path in `bin/` a link to `librubyexe.so` in `nativeLibraryDir`, as `bin/ruby` is.
-3. Set `ruby_embed_source_path` to a function that, for the command's path in `bin/`, gives CRuby the path of the file you moved.
+One zip file keeps every name as it is. Android's build tools leave out an asset whose name begins with a period, and a folder whose name begins with an underscore, and a gem may have either.
 
-CRuby then reads the wrapper whenever it runs the command, and `$0` and `__FILE__` still hold the command's path. [What a program that embeds a patched ruby sets](../reference/patches.md#ruby_embed_source_path) describes `ruby_embed_source_path`.
+## Set up the build
+
+In `app/build.gradle.kts`, add these to the `android` block:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```kotlin
+defaultConfig {
+    minSdk = 34
+    ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+}
+packaging { jniLibs { useLegacyPackaging = true } }
+externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
+```
+<!-- SPDX-SnippetEnd -->
+
+With `useLegacyPackaging`, Android unpacks the native libraries into a folder when it installs the app. Ruby needs them as files, because it opens each extension by its path.
+
+Save this as `app/src/main/cpp/CMakeLists.txt`:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```cmake
+cmake_minimum_required(VERSION 3.22)
+project(run_ruby C)
+
+set(ruby ${CMAKE_SOURCE_DIR}/../../../../ruby-android)
+file(GLOB headers ${ruby}/include/ruby-*)
+if(ANDROID_ABI STREQUAL arm64-v8a)
+  set(platform aarch64-linux-android)
+else()
+  set(platform x86_64-linux-android)
+endif()
+
+add_library(run_ruby SHARED run_ruby.c)
+target_include_directories(run_ruby PRIVATE ${headers} ${headers}/${platform})
+target_link_libraries(run_ruby ${CMAKE_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}/libruby.so)
+```
+<!-- SPDX-SnippetEnd -->
+
+If your Ruby code opens connections, `AndroidManifest.xml` needs the permission for them:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
+<!-- SPDX-SnippetEnd -->
+
+## Start Ruby
+
+1. Save this as `app/src/main/cpp/run_ruby.c`. The name of the function has your Kotlin package in it, here `com.example.hello`:
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```c
+   #include <jni.h>
+   #include <limits.h>
+   #include <stdio.h>
+   #include <stdlib.h>
+   #include <ruby.h>
+
+   RUBY_EXTERN const char *ruby_embed_libruby_path;
+
+   JNIEXPORT jint JNICALL
+   Java_com_example_hello_Ruby_run(JNIEnv *env, jclass type, jstring files, jstring cache, jstring script)
+   {
+       static char libruby[PATH_MAX];
+       const char *home = (*env)->GetStringUTFChars(env, files, NULL);
+       const char *temporary = (*env)->GetStringUTFChars(env, cache, NULL);
+       char *arguments[] = { "ruby", (char *)(*env)->GetStringUTFChars(env, script, NULL), NULL };
+       char **argv = arguments;
+       int argc = 2;
+
+       /* Ruby finds its standard library from here. */
+       snprintf(libruby, sizeof libruby, "%s/ruby/lib/libruby.so", home);
+       ruby_embed_libruby_path = libruby;
+
+       setenv("HOME", home, 1);
+       setenv("TMPDIR", temporary, 1);
+
+       ruby_sysinit(&argc, &argv);
+       RUBY_INIT_STACK;
+       ruby_init();
+       return ruby_run_node(ruby_options(argc, argv));
+   }
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+   Android starts an app with no `HOME`. If you don't set it, `ENV["HOME"]` is `nil`, so code such as `ENV["HOME"].chomp` raises `NoMethodError`, and `File.expand_path("~")` is `/data`.
+
+2. Save this as `Ruby.kt`, with the rest of your Kotlin code:
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```kotlin
+   package com.example.hello
+
+   import android.content.Context
+   import android.os.Build
+   import android.system.Os
+   import java.io.File
+   import java.util.zip.ZipInputStream
+
+   object Ruby {
+       init { System.loadLibrary("run_ruby") }
+
+       @JvmStatic external fun run(files: String, cache: String, script: String): Int
+
+       /** Puts Ruby's library in the app's files, with links there to the native libraries. */
+       fun install(context: Context) {
+           val ruby = File(context.filesDir, "ruby")
+           val update = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
+           val installed = File(ruby, "installed")
+           if (installed.exists() && installed.readText() == update) return
+
+           ruby.deleteRecursively()
+           unpack(context, ruby)
+           val libraries = context.applicationInfo.nativeLibraryDir
+           File(ruby, "outfit.links").forEachLine { line ->
+               val (abi, name, path) = line.split("\t")
+               if (abi == Build.SUPPORTED_ABIS.first()) link("$libraries/$name", File(ruby, path))
+           }
+           link("$libraries/librubyexe.so", File(ruby, "bin/ruby"))
+           installed.writeText(update)
+       }
+
+       private fun unpack(context: Context, folder: File) {
+           ZipInputStream(context.assets.open("ruby.zip")).use { zip ->
+               generateSequence { zip.nextEntry }.filterNot { it.isDirectory }.forEach { entry ->
+                   val file = File(folder, entry.name)
+                   file.parentFile!!.mkdirs()
+                   file.outputStream().use { zip.copyTo(it) }
+               }
+           }
+       }
+
+       private fun link(target: String, path: File) {
+           path.parentFile!!.mkdirs()
+           Os.symlink(target, path.path)
+       }
+   }
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+   Android puts the native libraries in another folder each time the app is updated, so `install` makes the links again after an update. The last link, `bin/ruby`, is to Ruby's program, which lets your code start another Ruby with `system(RbConfig.ruby, "script.rb")`.
+
+3. Start Ruby once, on a thread of its own, with a stack of 8 MB. In your activity's `onCreate`, for example:
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```kotlin
+   Thread(null, {
+       Ruby.install(this)
+       val status = Ruby.run(filesDir.path, cacheDir.path, "$filesDir/ruby/program/main.rb")
+       Log.i("Hello", "Ruby ended with status $status")
+   }, "ruby", 8L shl 20).start()
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+   Android creates an activity again when the person turns the phone, so start the thread only the first time. After `ruby_run_node` returns, Ruby can't start again in the same process.
+
+Run a debug build of the app, then read the file from your computer:
+
+```sh
+adb shell run-as com.example.hello cat files/output.json
+```
+
+It has Ruby's version, then `"encoding":"UTF-8"`, and `"home":"/data/user/0/com.example.hello/files"`. If the file isn't there, `adb logcat -s Hello` shows the status Ruby ended with.
+
+## What works differently on Android
+
+- **Scripts your app writes can't run as programs.** `system("./script.sh")` fails, since Android refuses to execute a file that an app wrote. Give the script to its interpreter instead: `system("/system/bin/sh", "script.sh")`, or `system(RbConfig.ruby, "script.rb")`.
+- **Ruby starts without a JIT.** Turn one on with `RubyVM::YJIT.enable`.
+- **OpenSSL trusts [the certificates in the ruby](../reference/rubies.md#ca-certificates),** and not the ones a person added in Android's settings. If your app connects to a server whose certificate comes from another authority, name a PEM file with [`ruby_embed_ssl_cert_file`](../reference/patches.md#ruby_embed_ssl_cert_file), as `run_ruby.c` does with `ruby_embed_libruby_path`.
+
+[Ruby's guide to its C API](https://docs.ruby-lang.org/en/master/extension_rdoc.html) covers calling Ruby's methods from C. Call it only from the thread that started Ruby.
+
+Before you distribute the app, read [Licenses in a ruby](../explanation/licenses-in-a-ruby.md).

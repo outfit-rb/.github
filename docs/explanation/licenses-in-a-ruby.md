@@ -1,33 +1,42 @@
-# About the two rubies and their licenses
+# Licenses in a ruby
 
-When you give a program its ruby, you give people CRuby and every library inside it, and with each one, the conditions of its license. Outfit publishes two rubies for every platform, so that you choose how much of that you take on.
+When you give someone a program with a ruby in its folder, you distribute the ruby too. It is the work of many people, under many licenses, and those licenses now apply to you. This page is about what is in a ruby, why each platform has two, and where Outfit's part ends. It isn't legal advice: read the licenses, and decide what they mean for you.
 
-## What a license asks of you
+## Whose work a ruby is
 
-Most licenses in a ruby ask one thing of whoever passes the ruby on: keep their notices with it. Every ruby carries its `notices` folder, with each component's license and notice in `NOTICES.txt` and every file listed in `sbom.spdx.json`. Ship the folder, and those licenses ask nothing more.
+Ruby itself is most of it, and Ruby has code from other projects inside, which its file `LEGAL` lists. Around it are OpenSSL, libyaml, libffi, zlib, the root certificates that Mozilla trusts, and some eighty gems. The compilers add some code to every program they make. On the Windows rubies, MSYS2's DLLs come too.
 
-Some licenses ask for something only you can do. Depending on the license, you might have to show a credit wherever your app shows credits, write your app's terms so that users may change or reverse-engineer part of it, tell users the license applies somewhere they'll see it, or let them replace a library inside your app. Outfit can't do any of that for you: you write your app, its terms, and its screens.
+Each ruby has a list of all of it, for people in `notices/NOTICES.txt`, and for tools in `notices/sbom.spdx.json`. `NOTICES.txt` lists each component, with its version, its license, where it is in the ruby, and where its source is, and ends with the whole text of every license.
 
-## The default ruby and the opt-in ruby
+What Outfit adds is under [MIT-0](https://spdx.org/licenses/MIT-0.html), which doesn't set any conditions. A few of the patches have lines from other projects, whose notices are in the list with the rest.
 
-The **default ruby** holds only code whose licenses ask nothing beyond its `notices` folder. That holds in any app, through any store, the App Store included: none of those licenses forbids the terms or the copy protection a store adds. It's the ruby you get unless you choose the other.
+## Two rubies for each platform
 
-The **opt-in ruby** holds everything the default ruby does, plus code under licenses that ask more of you, where that code is worth it. libxcrypt, for example, lets `String#crypt` accept more hash formats. Only the glibc Linux rubies hold it. The ARM64 glibc Linux opt-in ruby also holds glibc 2.28's start code, which the C compiler links into every program, under the LGPL alone, so it runs on glibc 2.28, where the default ruby needs glibc 2.39, whose start code carries a linking exception. On every other platform the opt-in ruby holds the same files as the default ruby. Choose it when you'll do what its licenses ask.
+Licenses differ in how much they require. Most of those in a ruby, such as MIT's and Apache's, let you do as you like as long as the notices stay with the software. Others set more conditions. The LGPL requires, among other things, that the person who gets your program can replace the library with their own version of it.
 
-Both rubies run every program and every gem, including precompiled native extensions and HTTPS. On glibc Linux, `String#crypt` differs: the default ruby's computes the traditional DES hash and no other, and gives a DES hash, not an error, for a salt of another format, such as SHA-512's `$6$...`, where the opt-in ruby's computes the formats libxcrypt supports. Both carry the same CA certificates: the Common CA Database's root certificates that Mozilla trusts for TLS, as rustls publishes them in webpki-root-certs, under CDLA-Permissive-2.0, whose license asks only that its text come with the certificates.
+Some developers will do that work for what they get in return, and others won't. You can't choose afterward, because compiled code can't be taken out of a program. So Outfit makes two rubies for every platform:
 
-## Why two rubies, and not one
+- **The default ruby** has only code that you can distribute as part of any app, through any store, with nothing more to do than leave the ruby as it is, notices included.
+- **The opt-in ruby** can also have code whose license requires more of you.
 
-One ruby with only the first kind of license would leave you without libxcrypt's hash formats, even when you'd gladly meet its license. One ruby with everything would put duties on every developer who ships it, including the many who never chose them, and some organizations refuse such code outright.
+The difference is meant to be one of degree. Every program and gem that runs on one runs on the other, and the opt-in ruby may only be faster or more thorough.
 
-Outfit can't make a single ruby and let you add parts later, because code like libxcrypt is compiled into a ruby's binaries: it's either in the build or not. So each kind of ruby is built and checked whole, as you'll ship it.
+The two differ on glibc Linux, where the opt-in ruby has [libxcrypt](https://github.com/besser82/libxcrypt), under the LGPL 2.1. With it, `String#crypt` can make and check the modern password hashes that Linux systems use, where the default ruby has only the traditional kind. The opt-in ruby for ARM64 also runs on older systems, [for a reason that is itself a license](rubies-that-run-from-any-folder.md#what-a-ruby-still-needs-from-a-computer). On every other platform, the opt-in ruby has the same files as the default one.
 
-## Where you ship matters
+If you have no reason to pick, you want the default ruby. An opt-in ruby's files have `_optin` in their names, so you won't download one by accident.
 
-App stores add their terms and copy protection. The default ruby's licenses don't forbid either. Some of the opt-in ruby's licenses ask things a store's terms can get in the way of, so whether you can meet them depends on how you ship: through the App Store, from your website, or onto your device with Xcode. That's yours to work out from the licenses.
+## Code that brings its source
 
-A ruby that mise installs on your computer stays there, and the conditions the opt-in ruby's licenses add apply only when you distribute it. That's why [How to install Outfit's rubies with mise](../how-to/install-with-mise.md) says to install the opt-in ruby with mise, unless you'll distribute the default one.
+Some licenses require the source code to come with the program. A ruby with such code has the source in `notices/sources`, and its release has the same files as a separate download.
 
-## How Outfit decides
+The Windows rubies have such a folder, though they are default rubies. Part of the code that makes Ruby work on Windows, and part of the gem `win32ole`, came from Perl, under a choice of the GPL or Perl's Artistic License. The Artistic License lets you distribute the compiled code with its source beside it, so the ruby has those few files, and the condition is met without any work of yours.
 
-Outfit reads every license in full before a ruby holds code under it, and publishes [each ruling, with its reasons](https://github.com/outfit-rb/build-tools/blob/trunk/docs/contributors/licensing.md). Outfit isn't a lawyer, though, and these pages aren't legal advice: read the licenses in your ruby's `notices`, and comply with them. [What a release holds](../reference/releases.md) lists each ruby's files.
+## What is yours to look after
+
+The notices in a ruby describe the ruby as Outfit made it. They stop being complete when you add to it.
+
+- **Your gems.** Each has a license, which its page on RubyGems.org shows. A gem with a native extension may have other projects' code compiled in.
+- **Your changes.** If you change a file of the ruby, the license of that file may require you to say so.
+- **The store.** An app store has terms too. Apple's, for one, require you to comply with the licenses of the open source software in your app.
+
+Outfit checks its rubies against its rulings on each license, and a ruby with a license nobody has ruled on isn't released. The rulings, with the words of each license they rest on, are in [Licensing of Outfit's rubies](https://github.com/outfit-rb/build-tools/blob/trunk/docs/contributors/licensing.md). They are Outfit's reading, and you may read a license differently.

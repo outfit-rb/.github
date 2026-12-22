@@ -1,317 +1,321 @@
 # Put a ruby in a Ruby program's folder
 
-A Ruby program usually runs only where a ruby is installed: on your computer, rbenv, mise, RubyInstaller, or your system's package manager installed a ruby at a path of its choosing, and your shell finds its `ruby` there when you run the program. In this tutorial we give a program a ruby inside the program's folder instead, and see that the program runs wherever we move the folder.
+In this tutorial, we will write a short Ruby program, put a ruby and a gem in its folder, and pack the folder into one file. Whoever gets that file can run the program without installing Ruby, RubyGems, or anything else.
 
-We'll download a ruby, put it in a folder with a three-line program, install a gem into it, and then move the whole folder somewhere else and run the program there.
+You need a terminal and one of these computers, whether or not Ruby is installed on it:
 
-You need a terminal on one of these computers, and an internet connection. You don't need a ruby installed, and if you have one, we won't use it. Open the steps for your computer:
+- a Mac with Apple silicon and macOS 26 or later
+- an x86-64 PC with a glibc Linux, such as Ubuntu, Debian, or Fedora
+- an x86-64 PC with Windows, where the terminal is PowerShell
 
-- a Mac with Apple silicon, in Terminal;
-- a Windows PC with an x64 processor, in PowerShell;
-- a Linux PC with an x64 processor, in a terminal.
+Most of the commands are the same on all three. Where they differ, open the part for your system. There, the first character of a line you type is your terminal's prompt: `%` on macOS, `$` on Linux, and `>` in PowerShell. Type what comes after it. The other lines are what the command prints.
 
-Lines that begin with `%`, `$`, or `PS>` are commands: type what follows the prompt, and press Enter. The lines after a command are what it prints.
+## Write the program
 
-<details open>
-<summary><strong>macOS (Apple silicon)</strong></summary>
+First, make a folder named `words`, and go into it:
 
-## Download a ruby
-
-In Terminal, in a folder of your choice, download Outfit's macOS ruby and unpack it:
-
-```console
-% curl -LO https://github.com/outfit-rb/builds/releases/latest/download/ruby-4.1.0-preview2.macos.tar.gz
-% tar -xzf ruby-4.1.0-preview2.macos.tar.gz
+```sh
+mkdir words
+cd words
 ```
 
-`tar` makes one folder, `ruby-macos`. Run the `ruby` program inside it:
+On Windows, `mkdir` answers with the details of the folder it made.
+
+Our program counts the words in a text. Save this in the folder as `words.rb`:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```ruby
+# Prints the five most frequent words in a text file.
+text = File.read(ARGV.fetch(0))
+counts = text.downcase.scan(/[a-z']+/).tally
+
+counts.sort_by { |word, count| [-count, word] }.first(5).each do |word, count|
+  puts "#{count}  #{word}"
+end
+```
+<!-- SPDX-SnippetEnd -->
+
+It needs something to count. Save this beside it, as `boat.txt`:
+
+```text
+Row, row, row your boat,
+Gently down the stream.
+Merrily, merrily, merrily, merrily,
+Life is but a dream.
+```
+
+## Put a ruby beside it
+
+Now download a ruby, and the list of checksums of the files in its release. Then check that the ruby arrived whole. `curl` also shows its progress, which these pages leave out.
+
+<details>
+<summary>macOS</summary>
 
 ```console
-% ruby-macos/bin/ruby -v
+% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.macos.tar.gz
+% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+% sha256sum -c --ignore-missing SHA256SUMS
+ruby-4.1.0-preview2.macos.tar.gz: OK
+```
+
+If the last line doesn't end in `OK`, delete both files and download them again. Then unpack the ruby into a folder named `ruby`, and ask it for its version:
+
+```console
+% mkdir ruby
+% tar -xzf ruby-4.1.0-preview2.macos.tar.gz -C ruby --strip-components=1
+% rm ruby-4.1.0-preview2.macos.tar.gz SHA256SUMS
+% ruby/bin/ruby -v
 ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
 ```
 
-Notice that we typed the path to this ruby. That's how we'll run it throughout: by its path, never as plain `ruby`, so we always know which ruby we're running.
-
-## Give the program its ruby
-
-Make a folder for the program, and move the ruby into it under the name `ruby`:
-
-```console
-% mkdir greeter
-% mv ruby-macos greeter/ruby
-```
-
-We renamed the ruby's folder and moved it, and changed nothing inside it. Check that its `ruby` still runs:
-
-```console
-% greeter/ruby/bin/ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
-```
-
-## Install a gem into the ruby
-
-Install the `humanize` gem with this ruby's own `gem` command:
-
-```console
-% greeter/ruby/bin/gem install humanize -v 3.1.0 --no-document
-Successfully installed humanize-3.1.0
-1 gem installed
-```
-
-Because we used `greeter/ruby/bin/gem`, `gem` installed it into `greeter/ruby`, and nowhere else on your Mac.
-
-## Write the program
-
-Save this as `greeter/greet.rb`:
-
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```ruby
-require "humanize"
-
-puts "Hello! #{1234.humanize} people have Ruby #{RUBY_VERSION} now."
-```
-<!-- SPDX-SnippetEnd -->
-
-Run it with the program's ruby:
-
-```console
-% greeter/ruby/bin/ruby greeter/greet.rb
-Hello! one thousand, two hundred and thirty-four people have Ruby 4.1.0 now.
-```
-
-## Move the whole program
-
-Now move the program, with its ruby and the gem, to another folder:
-
-```console
-% mkdir elsewhere
-% mv greeter elsewhere/
-```
-
-Before you run it, predict: will `ruby` find CRuby's library, the standard library, and the gem we installed, now that every one of them is at a different path?
-
-```console
-% elsewhere/greeter/ruby/bin/ruby elsewhere/greeter/greet.rb
-```
-
-Run it, then open the answer.
-
-<details>
-<summary>What it prints</summary>
-
-```console
-Hello! one thousand, two hundred and thirty-four people have Ruby 4.1.0 now.
-```
-
-It finds them all. `greeter` is now a program you can copy to another Mac with Apple silicon, one with no ruby at all, and run there the same way.
-
-</details>
-
 </details>
 
 <details>
-<summary><strong>Windows (x64)</strong></summary>
-
-## Download a ruby
-
-In PowerShell, in a folder of your choice, download Outfit's Windows ruby and unpack it. Type `curl.exe`, not `curl`, which in Windows PowerShell is another command:
+<summary>Linux</summary>
 
 ```console
-PS> curl.exe -LO https://github.com/outfit-rb/builds/releases/latest/download/ruby-4.1.0-preview2.x86_64_windows.tar.gz
-PS> tar -xzf ruby-4.1.0-preview2.x86_64_windows.tar.gz
+$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.x86_64_linux.tar.gz
+$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+$ sha256sum -c --ignore-missing SHA256SUMS
+ruby-4.1.0-preview2.x86_64_linux.tar.gz: OK
 ```
 
-`tar` makes one folder, `ruby-x86_64_windows`. Run the `ruby` program inside it:
+If the last line doesn't end in `OK`, delete both files and download them again. Then unpack the ruby into a folder named `ruby`, and ask it for its version:
 
 ```console
-PS> .\ruby-x86_64_windows\bin\ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
-```
-
-Notice that we typed the path to this ruby. That's how we'll run it throughout: by its path, never as plain `ruby`, so we always know which ruby we're running.
-
-## Give the program its ruby
-
-Make a folder for the program, and move the ruby into it under the name `ruby`. PowerShell lists the folder `mkdir` makes:
-
-```console
-PS> mkdir greeter
-PS> Move-Item ruby-x86_64_windows greeter\ruby
-```
-
-We renamed the ruby's folder and moved it, and changed nothing inside it. Check that its `ruby` still runs:
-
-```console
-PS> .\greeter\ruby\bin\ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
-```
-
-## Install a gem into the ruby
-
-Install the `humanize` gem with this ruby's own `gem` command:
-
-```console
-PS> .\greeter\ruby\bin\gem install humanize -v 3.1.0 --no-document
-Successfully installed humanize-3.1.0
-1 gem installed
-```
-
-Because we used `greeter\ruby\bin\gem`, `gem` installed it into `greeter\ruby`, and nowhere else on your PC.
-
-## Write the program
-
-Save this as `greeter\greet.rb`:
-
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```ruby
-require "humanize"
-
-puts "Hello! #{1234.humanize} people have Ruby #{RUBY_VERSION} now."
-```
-<!-- SPDX-SnippetEnd -->
-
-Run it with the program's ruby:
-
-```console
-PS> .\greeter\ruby\bin\ruby greeter\greet.rb
-Hello! one thousand, two hundred and thirty-four people have Ruby 4.1.0 now.
-```
-
-## Move the whole program
-
-Now move the program, with its ruby and the gem, to another folder. As before, PowerShell lists the folder `mkdir` makes:
-
-```console
-PS> mkdir elsewhere
-PS> Move-Item greeter elsewhere\
-```
-
-Before you run it, predict: will `ruby` find CRuby's library, the standard library, and the gem we installed, now that every one of them is at a different path?
-
-```console
-PS> .\elsewhere\greeter\ruby\bin\ruby elsewhere\greeter\greet.rb
-```
-
-Run it, then open the answer.
-
-<details>
-<summary>What it prints</summary>
-
-```console
-Hello! one thousand, two hundred and thirty-four people have Ruby 4.1.0 now.
-```
-
-It finds them all. `greeter` is now a program you can copy to another x64 Windows PC, one with no ruby at all, and run there the same way.
-
-</details>
-
-</details>
-
-<details>
-<summary><strong>Linux (x64)</strong></summary>
-
-## Download a ruby
-
-In a terminal, in a folder of your choice, download Outfit's Linux ruby and unpack it:
-
-```console
-$ curl -LO https://github.com/outfit-rb/builds/releases/latest/download/ruby-4.1.0-preview2.x86_64_linux.tar.gz
-$ tar -xzf ruby-4.1.0-preview2.x86_64_linux.tar.gz
-```
-
-`tar` makes one folder, `ruby-x86_64_linux`. Run the `ruby` program inside it:
-
-```console
-$ ruby-x86_64_linux/bin/ruby -v
+$ mkdir ruby
+$ tar -xzf ruby-4.1.0-preview2.x86_64_linux.tar.gz -C ruby --strip-components=1
+$ rm ruby-4.1.0-preview2.x86_64_linux.tar.gz SHA256SUMS
+$ ruby/bin/ruby -v
 ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
 ```
 
-Notice that we typed the path to this ruby. That's how we'll run it throughout: by its path, never as plain `ruby`, so we always know which ruby we're running.
+</details>
 
-## Give the program its ruby
-
-Make a folder for the program, and move the ruby into it under the name `ruby`:
-
-```console
-$ mkdir greeter
-$ mv ruby-x86_64_linux greeter/ruby
-```
-
-We renamed the ruby's folder and moved it, and changed nothing inside it. Check that its `ruby` still runs:
+<details>
+<summary>Windows</summary>
 
 ```console
-$ greeter/ruby/bin/ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
+> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.x86_64_windows.tar.gz
+> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+> $sum = (Get-FileHash ruby-4.1.0-preview2.x86_64_windows.tar.gz).Hash
+> (Select-String $sum SHA256SUMS).Line.Split()[-1]
+ruby-4.1.0-preview2.x86_64_windows.tar.gz
 ```
 
-## Install a gem into the ruby
-
-Install the `humanize` gem with this ruby's own `gem` command:
+The last command looks in the list for your download's checksum, and prints the name of the file it is for. If it prints anything else, delete both files and download them again. Then unpack the ruby into a folder named `ruby`, and ask it for its version:
 
 ```console
-$ greeter/ruby/bin/gem install humanize -v 3.1.0 --no-document
-Successfully installed humanize-3.1.0
-1 gem installed
+> mkdir ruby
+> tar -xzf ruby-4.1.0-preview2.x86_64_windows.tar.gz -C ruby --strip-components=1
+> rm ruby-4.1.0-preview2.x86_64_windows.tar.gz, SHA256SUMS
+> ruby/bin/ruby -v
+ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
 ```
 
-Because we used `greeter/ruby/bin/gem`, `gem` installed it into `greeter/ruby`, and nowhere else on your PC.
+</details>
 
-## Write the program
+Notice that we didn't install anything. This ruby is a folder, and we ran the program in its `bin`.
 
-Save this as `greeter/greet.rb`:
+## Run the program
 
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```ruby
-require "humanize"
+Give that ruby our program, and the text to count:
 
-puts "Hello! #{1234.humanize} people have Ruby #{RUBY_VERSION} now."
+```sh
+ruby/bin/ruby words.rb boat.txt
+```
+
+It prints:
+
+```text
+4  merrily
+3  row
+1  a
+1  boat
+1  but
+```
+
+## Write a launcher
+
+Nobody should have to type the path of a ruby to count words. We'll write a launcher: a script that finds the ruby in its folder, wherever that folder is, and has it run our program.
+
+<details>
+<summary>macOS</summary>
+
+Save this as `words`, with no extension:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```sh
+#!/bin/sh
+here="$(cd "$(dirname "$0")" && pwd)"
+exec "$here/ruby/bin/ruby" "$here/words.rb" "$@"
 ```
 <!-- SPDX-SnippetEnd -->
 
-Run it with the program's ruby:
+Then let macOS run it as a program:
 
 ```console
-$ greeter/ruby/bin/ruby greeter/greet.rb
-Hello! one thousand, two hundred and thirty-four people have Ruby 4.1.0 now.
+% chmod +x words
 ```
 
-## Move the whole program
-
-Now move the program, with its ruby and the gem, to another folder:
-
-```console
-$ mkdir elsewhere
-$ mv greeter elsewhere/
-```
-
-Before you run it, predict: will `ruby` find CRuby's library, the standard library, and the gem we installed, now that every one of them is at a different path?
-
-```console
-$ elsewhere/greeter/ruby/bin/ruby elsewhere/greeter/greet.rb
-```
-
-Run it, then open the answer.
+</details>
 
 <details>
-<summary>What it prints</summary>
+<summary>Linux</summary>
+
+Save this as `words`, with no extension:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```sh
+#!/bin/sh
+here="$(cd "$(dirname "$0")" && pwd)"
+exec "$here/ruby/bin/ruby" "$here/words.rb" "$@"
+```
+<!-- SPDX-SnippetEnd -->
+
+Then let Linux run it as a program:
 
 ```console
-Hello! one thousand, two hundred and thirty-four people have Ruby 4.1.0 now.
+$ chmod +x words
 ```
 
-It finds them all. `greeter` is now a program you can copy to another x64 Linux PC with glibc 2.28 or later, one with no ruby at all, and run there the same way.
+</details>
+
+<details>
+<summary>Windows</summary>
+
+Save this as `words.cmd`:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```bat
+@"%~dp0ruby\bin\ruby.exe" "%~dp0words.rb" %*
+```
+<!-- SPDX-SnippetEnd -->
 
 </details>
 
+Now our program has a name:
+
+```sh
+./words boat.txt
+```
+
+It prints the same five words.
+
+## Add a gem
+
+A table would be easier to read, and the gem `terminal-table` draws one. Install it with the `gem` command in our folder:
+
+```sh
+ruby/bin/gem install terminal-table --no-document
+```
+
+After a few seconds, it prints something like this:
+
+```text
+Successfully installed unicode-emoji-4.3.0
+Successfully installed unicode-display_width-3.3.0
+Successfully installed terminal-table-4.1.0
+3 gems installed
+```
+
+RubyGems put all three gems inside our `ruby` folder, so they go wherever the folder goes. Change `words.rb` to draw the table:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```ruby
+# Prints the five most frequent words in a text file.
+require "terminal-table"
+
+text = File.read(ARGV.fetch(0))
+counts = text.downcase.scan(/[a-z']+/).tally
+rows = counts.sort_by { |word, count| [-count, word] }.first(5)
+
+puts Terminal::Table.new(headings: ["Word", "Count"], rows:)
+```
+<!-- SPDX-SnippetEnd -->
+
+Run it again:
+
+```sh
+./words boat.txt
+```
+
+This time, it prints:
+
+```text
++---------+-------+
+| Word    | Count |
++---------+-------+
+| merrily | 4     |
+| row     | 3     |
+| a       | 1     |
+| boat    | 1     |
+| but     | 1     |
++---------+-------+
+```
+
+## Give it to someone
+
+Leave the folder, and pack it into one file:
+
+```sh
+cd ..
+tar -czf words.tar.gz words
+```
+
+`words.tar.gz` is what you would send. Let's receive it ourselves, and unpack it in another folder:
+
+```sh
+mkdir elsewhere
+tar -xzf words.tar.gz -C elsewhere
+```
+
+Now run the program without your terminal's settings, so that it can't find any other Ruby or gem you have:
+
+<details>
+<summary>macOS</summary>
+
+```console
+% env -i elsewhere/words/words elsewhere/words/boat.txt
+```
+
 </details>
 
-## What we did
+<details>
+<summary>Linux</summary>
 
-We put a ruby in a program's folder, installed a gem into that ruby, and moved the program, ruby and all, to a folder where it ran just as before. An Outfit ruby's `ruby` looks for everything it needs in the ruby's folder, wherever that is when it starts; if you're curious how, read [About rubies that run from any folder](../explanation/rubies-that-run-from-any-folder.md). You're ready to [ship a program for several platforms](../how-to/ship-a-program.md).
+```console
+$ env -i elsewhere/words/words elsewhere/words/boat.txt
+```
+
+</details>
+
+<details>
+<summary>Windows</summary>
+
+```console
+> cmd /c "set PATH=& set GEM_HOME=& elsewhere\words\words.cmd elsewhere\words\boat.txt"
+```
+
+</details>
+
+It prints the same table, from another folder. If Ruby says `cannot load such file -- terminal-table` instead, a `GEM_HOME` in your terminal's settings sent the gem to another folder. Unset it, and go back to [Add a gem](#add-a-gem).
+
+You have made a Ruby program that runs on a computer with no Ruby. Everything it needs is in its folder, and the folder can go anywhere.
+
+## Where to go next
+
+- Your file runs on computers like yours. To make one for each system, see [How to package a program for macOS, Linux, and Windows](../how-to/package-a-program.md).
+- RubyGems has to compile some gems. [How to install a gem with a native extension](../how-to/install-a-native-gem.md) says what to install first.
+- When you send the file to someone, you distribute the software in the ruby. Read [Licenses in a ruby](../explanation/licenses-in-a-ruby.md).
+- [Rubies that run from any folder](../explanation/rubies-that-run-from-any-folder.md) explains how a ruby can move.

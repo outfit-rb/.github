@@ -1,74 +1,221 @@
-# How to install a gem that has a native extension
+# How to install a gem with a native extension
 
-A gem with a native extension holds code in C, C++, or Rust that has to become machine code for the ruby that loads it, such as `pg` (C), a gem that wraps a C++ library, or `ratatui_ruby` (Rust). In this guide you install one into an Outfit ruby, and see what each language needs when RubyGems compiles it.
+This guide shows you how to install a gem that has code in C, C++, or Rust into one of Outfit's rubies, on macOS, Linux, or Windows. Some such gems are published compiled. RubyGems compiles the others on your computer, which needs a compiler there.
 
-## Install it with the ruby that will load it
+In these commands, `gem` is the one in the ruby's `bin` folder. Put that folder first on your `PATH`, whatever you compile: some build tools, among them the one that most Rust gems use, look for `ruby` there. If you [installed the ruby with mise](install-with-mise.md), mise has done it.
 
-Install the gem with the ruby that will load it, on a computer of that ruby's platform:
-
-<details open>
-<summary><strong>macOS (Apple silicon)</strong></summary>
+<details>
+<summary>macOS</summary>
 
 ```console
-% ruby-macos/bin/gem install ratatui_ruby
+% export PATH="$PWD/ruby/bin:$PATH"
 ```
 
 </details>
 
 <details>
-<summary><strong>Windows (x64), in PowerShell</strong></summary>
+<summary>Linux</summary>
 
 ```console
-PS> .\ruby-x86_64_windows\bin\gem install ratatui_ruby
+$ export PATH="$PWD/ruby/bin:$PATH"
 ```
 
 </details>
 
 <details>
-<summary><strong>Linux (x64)</strong></summary>
+<summary>Windows</summary>
 
 ```console
-$ ruby-x86_64_linux/bin/gem install ratatui_ruby
+> $env:PATH = "$PWD\ruby\bin;$env:PATH"
 ```
 
 </details>
 
-With Bundler, run the ruby's `bin/bundle install` the same way.
+## Find out whether RubyGems has to compile it
 
-## Precompiled, or compiled for you
+Ask RubyGems what it would install:
 
-RubyGems takes one of two forms of the gem:
+```console
+% gem install tailwindcss-ruby --explain
+Gems to install:
+  tailwindcss-ruby-4.3.5-arm64-darwin
+% gem install nokogiri --explain
+Gems to install:
+  mini_portile2-2.8.9
+  racc-1.8.1
+  nokogiri-1.19.7
+```
 
-- **Precompiled for the ruby's platform,** when the gem's authors publish one. Nothing is compiled, and you don't need a compiler. `ratatui_ruby` 1.5.2, for example, is published precompiled for `arm64-darwin`, `x86_64-linux`, and `x64-mingw-ucrt`, so RubyGems installs it that way for the macOS, x86_64 glibc Linux, and x64 Windows rubies.
-- **Compiled from source,** for every other platform, such as ARM64 Linux, musl Linux, and ARM64 Windows for `ratatui_ruby`. RubyGems runs the gem's build, against the headers in the ruby's `include/` and the settings in its `rbconfig.rb`, with the compilers on your computer.
+A name that ends in a platform, such as `-arm64-darwin`, is a compiled gem. You can install it, and skip the rest of this guide. A name without one is the source, and if the gem has an extension, RubyGems compiles it.
 
-To see which form RubyGems will install for a ruby, without installing anything, add `--explain`: `ruby-x86_64_linux/bin/gem install ratatui_ruby --explain` lists the gem with its platform, such as `ratatui_ruby-1.5.2-x86_64-linux`, or without one, such as `ratatui_ruby-1.5.2`, for the source.
+**If you expected a compiled gem,** its maintainers probably haven't published one for this version of Ruby yet. They compile a gem for the versions of Ruby that exist, and declare the first one it isn't for. nokogiri's compiled gems, for example, declare that they need a Ruby below `4.1.dev`. A preview of Ruby 4.1, and Ruby 4.1 itself, are above that, so RubyGems takes the source on every platform. `ratatui_ruby` 1.5.2 is the same. You can compile the gem, or wait for its next release.
 
-Either form of a gem, with an extension in C, C++, or Rust, loads in the default ruby and in the opt-in ruby, given what the extension needs from the computer that [When you ship a compiled extension](#when-you-ship-a-compiled-extension) lists.
+## Install a compiler
 
-## What compiling needs
+<details>
+<summary>macOS</summary>
 
-| Extension in | macOS | Linux | Windows |
-| - | - | - | - |
-| C | Xcode's command-line tools: run `xcode-select --install` once | the system's GCC and `make`, such as Debian's `build-essential` | MSYS2's UCRT64 toolchain on x64, or CLANGARM64 on ARM64, with its `bin` first on `PATH` |
-| C++ | the same as C | the same as C, with the system's `g++` | the same as C; x64 uses the toolchain's `g++` |
-| Rust | Rust, 1.75 or later for gems built with rb-sys, through [rustup](https://rustup.rs), and Xcode's command-line tools for clang | Rust, as on macOS, and clang with libclang and its headers, such as Debian's `clang` and `libclang-dev` | |
+Install Apple's command line tools:
 
-For a gem whose extension uses a system library, such as `pg` with libpq, you also need that library's development files, as with any Ruby.
+```console
+% xcode-select --install
+```
 
-## When you ship a compiled extension
+</details>
 
-A compiled extension can need libraries of the computer you compiled it on, which the computer you ship to may not have:
+<details>
+<summary>Linux</summary>
 
-| Extension in | macOS | Linux | Windows |
-| - | - | - | - |
-| C | macOS's libraries | the system's C library | the UCRT, part of Windows; and for an extension compiled against MSYS2's zlib or libffi, `libz-1.dll` or `libffi-8.dll`, which the ruby includes in `bin\` |
-| C++ | the same as C, with macOS's C++ runtime, `libc++` | the same as C, with the system's C++ runtime, `libstdc++`, at least as new as the one you compiled with | on x64, GCC's C++ runtime, unless the extension has it linked in, as [How to make a C++ gem run on other Windows computers](ship-cpp-gems-to-windows.md) shows; on ARM64, LLVM's C++ runtime, which the ruby includes |
-| Rust | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension | the Rust standard library is linked into the extension |
+Install GCC and make.
 
-On x64 Windows, an extension that imports GCC's C++ runtime, such as `libstdc++-6.dll`, loads on the computer that compiled it when MSYS2's `ucrt64\bin` is on `PATH`. An Outfit ruby doesn't search for an installed MSYS2 itself, as RubyInstaller's ruby does. Every other computer, such as a player's computer running a game, has no MSYS2, so it needs what [How to make a C++ gem run on other Windows computers](ship-cpp-gems-to-windows.md) says.
+On Debian and Ubuntu:
 
-## When a Rust gem doesn't compile
+```console
+$ sudo apt-get install build-essential
+```
 
-- **`Unable to find libclang`:** rb-sys generates its bindings to Ruby with clang. Install clang, as the table says, or set `LIBCLANG_PATH` to the folder that holds `libclang.so`. clang's headers have to be there too: with only libclang's library, the build fails with `'stdarg.h' file not found`.
-- **`field has incomplete type` in `rb-sys`'s `wrapper.h`:** the gem's version of rb-sys predates the ruby's version of Ruby. Install a newer release of the gem, or a precompiled one.
+On Fedora:
+
+```console
+$ sudo dnf install gcc gcc-c++ make
+```
+
+On Alpine:
+
+```console
+$ sudo apk add build-base
+```
+
+</details>
+
+<details>
+<summary>Windows, on x86-64</summary>
+
+1. Install [MSYS2](https://www.msys2.org) in its usual folder, `C:\msys64`.
+2. In its **UCRT64** terminal, install GCC and make:
+
+   ```sh
+   pacman -S --needed mingw-w64-ucrt-x86_64-gcc make
+   ```
+
+3. In PowerShell, put both on your `PATH`, before you install a gem:
+
+   ```console
+   > $env:PATH = "$PWD\ruby\bin;C:\msys64\ucrt64\bin;C:\msys64\usr\bin;$env:PATH"
+   ```
+
+The compiled gem doesn't need MSYS2 to run, unless it uses a library that you installed there.
+
+</details>
+
+Then install the gem:
+
+```console
+% gem install bcrypt
+Building native extensions. This could take a while...
+Successfully installed bcrypt-3.1.22
+1 gem installed
+```
+
+If RubyGems says `You have to install development tools first`, or `No such file or directory - make`, it didn't find the compiler or make.
+
+A ruby has OpenSSL's and libyaml's headers and libraries, so a gem that needs those compiles without more. Any other library a gem needs, such as PostgreSQL's for `pg`, has to be on your computer, and on each computer where the gem runs.
+
+## Install a gem written in Rust
+
+Most Rust gems compile with `rb-sys`, which needs the compiler from [Install a compiler](#install-a-compiler), the library libclang, and Rust. If Rust isn't on your `PATH`, it downloads it into the gem's folder.
+
+<details>
+<summary>macOS</summary>
+
+Apple's command line tools have libclang, so there is nothing more to install:
+
+```console
+% gem install commonmarker
+```
+
+</details>
+
+<details>
+<summary>Linux</summary>
+
+Install libclang, and curl, which `rb-sys` downloads Rust with.
+
+On Debian and Ubuntu:
+
+```console
+$ sudo apt-get install curl libclang-dev
+```
+
+On Fedora:
+
+```console
+$ sudo dnf install curl clang-devel
+```
+
+On Alpine:
+
+```console
+$ sudo apk add curl clang-dev
+$ export RUSTFLAGS="-C target-feature=-crt-static"
+```
+
+Without `RUSTFLAGS`, Rust links musl into what it makes for Alpine, and stops with `cannot produce cdylib`, since Ruby can't load an extension made that way.
+
+Then install the gem:
+
+```console
+$ gem install commonmarker
+```
+
+</details>
+
+<details>
+<summary>Windows, on x86-64</summary>
+
+1. In MSYS2's **UCRT64** terminal, install its clang, which has libclang:
+
+   ```sh
+   pacman -S --needed mingw-w64-ucrt-x86_64-clang
+   ```
+
+2. In PowerShell, say where libclang is, since `rb-sys` doesn't look in MSYS2's UCRT64 folder:
+
+   ```console
+   > $env:LIBCLANG_PATH = "C:\msys64\ucrt64\bin"
+   ```
+
+3. If you have installed Rust with rustup, have `rb-sys` use the toolchain for GCC. The one that rustup installs by default is for Microsoft's compiler, and the gem then fails with ``linking with `link.exe` failed``:
+
+   ```console
+   > rustup toolchain install stable-x86_64-pc-windows-gnu
+   > $env:RUSTUP_TOOLCHAIN = "stable-x86_64-pc-windows-gnu"
+   ```
+
+4. Install the gem:
+
+   ```console
+   > gem install commonmarker
+   ```
+
+</details>
+
+If the build stops at `Unable to find libclang`, libclang isn't installed, or `LIBCLANG_PATH` doesn't lead to its folder. If it stops at `ruby not found`, the ruby's `bin` folder isn't on your `PATH`.
+
+## Keep a Rust gem's path short on Windows
+
+A Rust gem's build on Windows fails when the path of a file it writes reaches 260 characters, even if you have turned on Windows' long paths. The error is `dlltool.exe`'s, and doesn't mention the length:
+
+```text
+Can't open def file
+```
+
+The build writes files deep inside the folder where the gem goes. For `commonmarker`, their paths are about 180 characters longer than the path of the ruby's folder, so that path can have some 70 at most. Do one of these:
+
+- Put the ruby in a folder with a short path, such as `C:\words\ruby`. When you have installed the gems, you can move it anywhere.
+- Install the gems in a folder with a short path. Set `GEM_HOME` before you install, and again before you run the program:
+
+  ```console
+  > $env:GEM_HOME = "C:\gems"
+  > gem install commonmarker
+  ```

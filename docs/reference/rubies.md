@@ -1,0 +1,116 @@
+# Rubies
+
+A ruby is CRuby with its standard library, its default and bundled gems, and the libraries its extensions need, in one folder that runs from wherever it is.
+
+## On macOS, Linux, and Windows
+
+### Layout
+
+| Path | macOS and Linux | Windows |
+| - | - | - |
+| Ruby's program | `bin/ruby` | `bin\ruby.exe`, and `bin\rubyw.exe`, which doesn't open a console |
+| The commands of Ruby's gems, such as `gem`, `bundle`, `irb`, and `rake` | `bin/` | `bin\`, as `.bat` and `.cmd` files |
+| Ruby's shared library | `lib/libruby.4.1.dylib` or `lib/libruby.so.4.1` | `bin\x64-ucrt-ruby410.dll` or `bin\aarch64-ucrt-ruby410.dll` |
+| The standard library and gems | `lib/ruby/` | `lib\ruby\` |
+| Ruby's headers, and OpenSSL's and libyaml's | `include/` | `include\` |
+| Static libraries of OpenSSL and libyaml, to compile gems against | `lib/` | `lib\` |
+| CA certificates | `libexec/cert.pem` | `lib\ruby\VERSION\etc\ssl\cert.pem` |
+| The notices, SBOM, and any sources | `notices/` | `notices\` |
+| Ruby's version, date, and commit | `RUBY_DESCRIPTION` | `RUBY_DESCRIPTION` |
+
+### Libraries it needs
+
+A ruby needs only what its system provides: the C library on Linux, Apple's libraries on macOS, and Windows' DLLs. OpenSSL, libyaml, libffi, and zlib are compiled into the extensions that use them.
+
+The Windows rubies also have DLLs that gems compiled with MSYS2 load: `libz-1.dll` and `libffi-8.dll`, and on ARM64 LLVM's C++ runtime, `libc++.dll` and `libunwind.dll`.
+
+### What differs from a Ruby you compile
+
+| | A ruby of Outfit's |
+| - | - |
+| `Integer` arithmetic on large numbers | uses Ruby's code, without GMP, so `Integer::GMP_VERSION` is undefined |
+| `ri` | can't show Ruby's documentation, which is left out; RubyGems adds that of the gems you install |
+| Installed gems | go in the ruby's folder, unless `GEM_HOME` or an option says otherwise |
+| [CA certificates](#ca-certificates) | come from the computer, or else from the ruby |
+| [`String#crypt`](#stringcrypt) | reads traditional DES salts only, except on musl and in the opt-in rubies for glibc Linux |
+
+## On iOS
+
+The archive has `OutfittedRuby.xcframework`, with a slice for devices, `ios-arm64`, and one for the Simulator, `ios-arm64-simulator`. Each slice has:
+
+| Path | Contents |
+| - | - |
+| `OutfittedRuby.framework` | Ruby's shared library, and its headers |
+| `lib/ruby/` | the standard library and gems, with each extension a dynamic library that ends in `.bundle` |
+| `libexec/cert.pem` | CA certificates |
+| `include/` | Ruby's headers, where `mkmf` looks for them |
+| `outfit.links` | a line for each dynamic library: the name of the framework it becomes in an app, a tab, and its path in the slice |
+| `privacy/` | the privacy manifests that go in those frameworks, as `NAME.xcprivacy` |
+
+The first line of `outfit.links` is for Ruby's library, which Ruby expects at `lib/libruby.dylib`.
+
+An app on an iPhone can't start or replace a process, and neither can this ruby:
+
+| Code | What it does |
+| - | - |
+| `fork`, `Process.daemon` | raise `NotImplementedError`; `Process.respond_to?(:fork)` is `false` |
+| `Process.spawn` | raises `Errno::EPERM` |
+| `system` | returns `nil` |
+| `require "pty"`, `require "expect"` | raise `LoadError` |
+
+## On Android
+
+| Path | Contents |
+| - | - |
+| `OutfittedRuby.aar` | for each ABI, in `jni/ABI/`: Ruby's shared library, `libruby.so`; its program, `librubyexe.so`; and each extension |
+| `lib/ruby/` | the standard library and gems, without the extensions |
+| `libexec/cert.pem` | CA certificates |
+| `include/` | Ruby's headers |
+| `bin/` | the commands of Ruby's gems |
+| `outfit.links` | a line for each native library: its ABI, a tab, its name in the AAR, a tab, and the path where Ruby looks for it |
+
+Every native library is aligned for 16 KB pages.
+
+## JITs
+
+| Platform | YJIT | ZJIT |
+| - | - | - |
+| macOS, Linux, Android | yes | yes |
+| Windows, iOS | no | no |
+
+Each is off until you turn it on, with `--yjit` or `--zjit`, or with `RubyVM::YJIT.enable` or `RubyVM::ZJIT.enable` in a program that is running. On Windows, Ruby warns that it was built without the JIT you asked for, and runs without it.
+
+## CA certificates
+
+By default, OpenSSL trusts the certificates of the first of these that applies:
+
+1. The file that a program that embeds Ruby names with [`ruby_embed_ssl_cert_file`](patches.md#ruby_embed_ssl_cert_file).
+2. The file in `SSL_CERT_FILE` and the folder in `SSL_CERT_DIR`, when either variable is set and not empty. If the path leads nowhere, OpenSSL doesn't trust any certificate.
+3. Except on iOS and Windows, the first of these files that Ruby can read:
+   - `/etc/ssl/certs/ca-certificates.crt`
+   - `/etc/pki/tls/certs/ca-bundle.crt`
+   - `/etc/ssl/ca-bundle.pem`
+   - `/etc/ssl/cert.pem`
+4. The file in the ruby.
+
+When `openssl.rb` falls back on the file in the ruby, it sets `SSL_CERT_FILE` to that file's path in Ruby's `ENV`, so every program that Ruby then starts inherits it.
+
+The rubies never read the Windows certificate store or the macOS keychain. The file in a ruby is the set of root certificates that Mozilla trusts for TLS. It is as old as the ruby.
+
+To trust another authority, such as a company's, put its certificate in one PEM file with the others you need, and name the file when you run your program: `SSL_CERT_FILE=/etc/company/roots.pem ruby app.rb`.
+
+## `String#crypt`
+
+| Ruby | Hash formats |
+| - | - |
+| macOS, Windows, iOS, Android, and the default rubies on glibc Linux | traditional DES |
+| the opt-in rubies on glibc Linux | those of [libxcrypt](https://github.com/besser82/libxcrypt), such as SHA-512's `$6$` and yescrypt's `$y$` |
+| musl Linux | musl's, such as SHA-512's `$6$` |
+
+> [!WARNING]
+> Where a ruby has only traditional DES, `crypt` with a salt of another format raises nothing. It takes the salt's first two characters as a DES salt, and returns a short hash that matches nothing made elsewhere.
+
+```console
+$ ruby -e 'p "secret".crypt("$6$saltsalt$")'
+"$6/iozuRTIzwY"
+```

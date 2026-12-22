@@ -1,38 +1,71 @@
-# How to apply a platform's patches to Ruby's source
+# How to apply a series of patches
 
-In this guide you patch a tree of Ruby's source for one platform, and a tree of the source of the OpenSSL that CRuby's openssl extension links, before you configure and build them. You need git, and the sources of the CRuby and the OpenSSL you're about to build.
+This guide shows you how to build Ruby yourself, on macOS or Linux, with the changes Outfit makes for a platform. You apply the platform's series, which is a list of patches in order, to Ruby's source. If you compile OpenSSL too, it has a separate series.
 
-## Find the platform's series
+You need git, and [what Ruby's build needs](https://docs.ruby-lang.org/en/master/contributing/building_ruby_md.html). [Patches](../reference/patches.md) says what each patch changes. If you want one patch and not the series, `git apply` takes it alone, unless its entry there says otherwise.
 
-In [outfit-rb/patches](https://github.com/outfit-rb/patches), open the folder for the line of Ruby you build, such as `4.1` for Ruby 4.1, and its `series.yml`. Under your platform's name it lists the patches, in the order to apply them. For x64 Windows:
+## Get the patches, and the source they fit
 
-```yaml
-x64-mingw-ucrt:
-  - ruby-windows-script-name-encoding
-  - ruby-windows-load-path-encoding
-  - openssl-windows-winsock-first
-  - ruby-embed-ssl-cert-file
-  - openssl-windows-bundled-cert-file
+1. Clone the patches:
+
+   ```sh
+   git clone https://github.com/outfit-rb/patches
+   ```
+
+2. Download the release of Ruby that they fit, whose URL and SHA-256 are in `source.yml`, and check it:
+
+   <details>
+   <summary>macOS</summary>
+
+   ```console
+   % url=$(sed -n 's/^url: //p' patches/4.1/source.yml)
+   % sum=$(sed -n 's/^sha256: //p' patches/4.1/source.yml)
+   % curl -LO "$url"
+   % echo "$sum  ${url##*/}" | shasum -a 256 -c
+   ruby-4.1.0-preview2.tar.gz: OK
+   ```
+
+   </details>
+
+   <details>
+   <summary>Linux</summary>
+
+   ```console
+   $ url=$(sed -n 's/^url: //p' patches/4.1/source.yml)
+   $ sum=$(sed -n 's/^sha256: //p' patches/4.1/source.yml)
+   $ curl -LO "$url"
+   $ echo "$sum  ${url##*/}" | sha256sum -c
+   ruby-4.1.0-preview2.tar.gz: OK
+   ```
+
+   </details>
+
+3. Unpack it beside `patches`, and go into its folder:
+
+   ```sh
+   tar -xzf "${url##*/}"
+   cd ruby-4.1*/
+   ```
+
+## Apply the series
+
+Set `platform` to one of the names in `patches/4.1/series.yml`, such as `arm64-darwin` for macOS or `x86_64-linux` for glibc Linux. Then read its patches from the file, and apply each, stopping at the first that doesn't apply:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```sh
+platform=x86_64-linux
+awk -v p="$platform:" '/^[^ #]/ { on = ($1 == p) } on && /^ / { print $2 }' ../patches/4.1/series.yml |
+  while read -r name; do
+    git apply -v "../patches/4.1/$name.patch" || break
+  done
 ```
+<!-- SPDX-SnippetEnd -->
 
-Each name is a file in the folder with `.patch` added. CRuby doesn't need any patches for a platform that isn't in `series.yml`.
+For each file it changes, git prints a line that ends in `cleanly.`:
 
-## Apply each patch, in order
-
-In the tree of Ruby's source, run `git apply` on each patch of the list, in order:
-
-```console
-$ cd ruby-4.1.0-preview2
-$ git apply -v ../patches/4.1/ruby-windows-script-name-encoding.patch
-Checking patch ruby.c...
-Applied patch ruby.c cleanly.
-$ git apply -v ../patches/4.1/ruby-windows-load-path-encoding.patch
-Checking patch ruby.c...
-Applied patch ruby.c cleanly.
-$ git apply -v ../patches/4.1/openssl-windows-winsock-first.patch
-Checking patch ext/openssl/extconf.rb...
-Applied patch ext/openssl/extconf.rb cleanly.
-$ git apply -v ../patches/4.1/ruby-embed-ssl-cert-file.patch
+```text
 Checking patch ruby.c...
 Checking patch ext/openssl/ossl_x509.h...
 Checking patch ext/openssl/ossl_x509.c...
@@ -41,55 +74,35 @@ Applied patch ruby.c cleanly.
 Applied patch ext/openssl/ossl_x509.h cleanly.
 Applied patch ext/openssl/ossl_x509.c cleanly.
 Applied patch ext/openssl/ossl_x509store.c cleanly.
-$ git apply -v ../patches/4.1/openssl-windows-bundled-cert-file.patch
 Checking patch ext/openssl/lib/openssl.rb...
 Applied patch ext/openssl/lib/openssl.rb cleanly.
+Checking patch ruby.c...
+Applied patch ruby.c cleanly.
 ```
 
-The tree doesn't have to be a git repository. Then configure and build CRuby as you would without the patches.
+If it prints nothing, `platform` isn't a name in `series.yml`.
 
-## Apply the platform's patches to OpenSSL's source
+## Compile Ruby
 
-On most platforms, the patch to `openssl.rb` points OpenSSL at a ruby's CA certificates only where OpenSSL, with the platform's patches, finds none of the computer's. So patch OpenSSL's source too, before you build the OpenSSL that CRuby's openssl extension links. In outfit-rb/patches, open `openssl` and the folder for the line of OpenSSL you build, such as `openssl/3.5` for OpenSSL 3.5, and its `series.yml`. Windows' list there is empty, `x64-mingw-ucrt: []`, so you build OpenSSL for Windows from its source as it is. For a platform whose list has patches, such as `x86_64-linux-musl`, run `git apply` on each patch on the list, in order, in the tree of OpenSSL's source:
+Configure and compile Ruby as you otherwise would. Some patches do nothing without something from you:
 
-```console
-$ cd openssl-3.5.10
-$ git apply -v ../patches/openssl/3.5/system-default-cert-paths.patch
-Checking patch crypto/x509/x509_def.c...
-Applied patch crypto/x509/x509_def.c cleanly.
+- `ruby-embed-libruby-path` and `ruby-executed-path-prefix` work in a Ruby configured with `--enable-load-relative`.
+- `openssl-bundled-cert-file` and `openssl-bundled-cert-file-fallback` point OpenSSL to a file that Ruby's build doesn't make. After `make install`, put your CA certificates, in PEM format, in `libexec/cert.pem` under Ruby's prefix. For `openssl-windows-bundled-cert-file`, the file is `etc/ssl/cert.pem` in the folder of the standard library.
+
+## Apply the series to OpenSSL
+
+If your Ruby will move between computers and you compile OpenSSL into it, patch OpenSSL first, so that it looks for certificates on each computer. The series for macOS, Linux, and Android has one patch. iOS and Windows have none.
+
+Download the source in `patches/openssl/3.5/source.yml` as you did Ruby's, and in its folder, run:
+
+```sh
+git apply ../patches/openssl/3.5/system-default-cert-paths.patch
 ```
 
-Then configure and build OpenSSL as you would without the patches. Check your source against the folder's `source.yml`, which holds the URL and SHA-256 of the OpenSSL release that the folder's patches are for.
+## When a patch doesn't apply
 
-## When git can't apply a patch
+`git apply` names the file and line that didn't match, and changes nothing. The source isn't the one the patch fits:
 
-`git apply` applies a patch whole or not at all. When it can't apply one, it changes nothing, exits with status 1, and prints the file and line it couldn't match:
-
-```console
-$ git apply -v ../patches/4.1/openssl-windows-winsock-first.patch
-Checking patch ext/openssl/extconf.rb...
-error: while searching for:
-append_ldflags(extldflags.split) if extldflags
-...
-error: patch failed: ext/openssl/extconf.rb:202
-error: ext/openssl/extconf.rb: patch does not apply
-```
-
-That happens when the patch is already applied, as in that example, or when the lines it changes differ in your source. Check your source against the folder's `source.yml`, which holds the URL and SHA-256 of the Ruby release that the folder's patches are for. When you build Ruby's master, check your source's revision against the `master.yml` in the folder of master's line, which holds the commit of master that the patches are for: [Which Ruby sources a line's series apply to](../reference/patches.md#which-ruby-sources-a-lines-series-apply-to) says how far behind master that commit can be, and how to make Ruby's source at it.
-
-## From a build tool written in Ruby
-
-`Series`, in `lib/series.rb`, reads a folder's `series.yml`, of Ruby's line or of OpenSSL's, and applies a platform's patches the same way, stopping at the first it can't apply:
-
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```ruby
-require_relative "patches/lib/series"
-
-Series.load("patches/4.1", "x64-mingw-ucrt").apply("ruby-4.1.0-preview2")
-Series.load("patches/openssl/3.5", "x64-mingw-ucrt").apply("openssl-3.5.10")
-```
-<!-- SPDX-SnippetEnd -->
-
-`Series.load` raises `Series::Failure` for a platform with no series, and `#apply` raises it, with git's message, for a patch git can't apply, leaving the ones before it applied. [`sig/series.rbs`](https://github.com/outfit-rb/patches/blob/trunk/sig/series.rbs) holds each method's documentation.
+- **An earlier release of the same minor version:** use the patches from when that release was the newest. In `patches`, `git log 4.1/source.yml` lists the commits that moved from one release to the next.
+- **Ruby's master:** `patches/4.1/master.yml` has the commit that the patches fit, as `revision`. A clone of Ruby's repository has no `configure`, which some of the patches for iOS and Android change, so run `./autogen.sh` first.
+- **A source with changes of yours:** apply Outfit's patches first.

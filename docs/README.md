@@ -1,29 +1,38 @@
 # Outfit's documentation
 
-These pages describe Outfit's rubies: CRuby, built from Ruby's source, for macOS, Linux, Windows, iOS, and Android, as a folder you can put anywhere and run from there; Outfit's changes to Ruby's source; and its rubies of Ruby's master.
+Outfit makes rubies you can put in your software: CRuby for macOS, Linux, Windows, iOS, and Android, in a folder that runs from anywhere. In these pages, **a ruby** is one of those folders, and **Ruby** is the language and the project that Outfit builds them from.
 
-## Where to start
+**New here?** Start with the tutorial, [Put a ruby in a Ruby program's folder](tutorials/give-a-program-a-ruby.md). In it, you make a program that runs on a computer with no Ruby.
 
-- **If you want to give a Ruby program to people who don't have a ruby,** start with the tutorial [Put a ruby in a Ruby program's folder](tutorials/give-a-program-a-ruby.md). You need a Mac with Apple silicon, or an x64 PC with Windows or Linux, and a terminal; you don't need a ruby installed.
-- **If you use mise,** go to [How to install Outfit's rubies with mise](how-to/install-with-mise.md).
-- **If you're putting Ruby inside an iOS or Android app,** go to [How to embed a ruby in an iOS app](how-to/embed-in-an-ios-app.md) or [in an Android app](how-to/embed-in-an-android-app.md).
-- **If your tool downloads rubies,** go to [What a release holds](reference/releases.md) and [How to pin and check a ruby](how-to/pin-and-check-a-ruby.md).
-- **If you compile Ruby yourself** and want Outfit's changes to its source, go to [How to apply a platform's patches to Ruby's source](how-to/apply-a-series.md).
-- **If you want to try your code on tomorrow's Ruby,** go to [How to run your code on Ruby's master](how-to/run-on-rubys-master.md).
+## Get something done
 
-## The four kinds of page
+Guides for a goal you already have:
 
-| Section | What its pages hold | Read them when |
-| - | - | - |
-| [Tutorials](tutorials/README.md) | A lesson you follow in order | You want to learn by using a ruby |
-| [How-to guides](how-to/README.md) | Steps from a situation in your project to a result | You have a task in front of you |
-| [Reference](reference/README.md) | The facts about Outfit's releases and patches | You need a fact while you work |
-| [Explanation](explanation/README.md) | Why Outfit's rubies and patches work as they do | You want to understand, away from the keyboard |
+- **Give a program to people without Ruby**
+  - [Package a program for macOS, Linux, and Windows](how-to/package-a-program.md), from one computer.
+  - [Install a gem with a native extension](how-to/install-a-native-gem.md) into a ruby.
+- **Put Ruby in a phone app**
+  - [Embed Ruby in an iOS app](how-to/embed-in-an-ios-app.md).
+  - [Embed Ruby in an Android app](how-to/embed-in-an-android-app.md).
+- **Use a ruby on your computer**
+  - [Install a ruby with mise](how-to/install-with-mise.md).
+  - [Run a program on Ruby's master](how-to/run-on-rubys-master.md).
+- **Build on Outfit's work**
+  - [Download rubies from a tool](how-to/download-rubies-from-a-tool.md).
+  - [Apply a series of patches](how-to/apply-a-series.md) to Ruby's source, and compile it yourself.
 
-## Getting help
+## Look something up
 
-Ask on the [Outfit forum](https://forum.setdef.com/c/outfit/20), for questions and problems alike. Say which file you downloaded or which patch you applied, what you ran, what it printed, and your operating system. Report a security vulnerability privately, through GitHub's private vulnerability reporting on the repository it's in, as that repository's `SECURITY.md` says, never on the forum.
+- [Releases](reference/releases.md): the platforms, and the names of the files, versions, and URLs.
+- [Rubies](reference/rubies.md): what is in a ruby on each platform, and how it differs from a Ruby you compile, including its JITs, its CA certificates, and `String#crypt`.
+- [Patches](reference/patches.md): every change to Ruby's and OpenSSL's source, and the variables that a program that embeds Ruby can set.
 
-## Reporting a mistake in these pages
+## Understand it
 
-When a page says something a ruby or a patch doesn't do, or a command on a page doesn't run as the page shows, post on the [forum](https://forum.setdef.com/c/outfit/20). Name the page, quote the sentence or the command, and say what happened instead.
+- [Rubies that run from any folder](explanation/rubies-that-run-from-any-folder.md): what usually ties a Ruby to one place, and what a ruby still needs from a computer.
+- [Licenses in a ruby](explanation/licenses-in-a-ruby.md): whose work you distribute with a ruby, and why each platform has two.
+- [Changes to Ruby's source](explanation/changes-to-rubys-source.md): why Outfit patches Ruby, and how it decides what to change.
+
+## Get help
+
+Ask on the [Outfit forum](https://forum.setdef.com/c/outfit/20), about problems and mistakes in these pages alike. If you found a security vulnerability, report it privately, as the `SECURITY.md` of the project it is in says.

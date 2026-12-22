@@ -1,63 +1,207 @@
-# How to embed a ruby in an iOS app
+# How to embed Ruby in an iOS app
 
-In this guide you put Outfit's iOS ruby into an Xcode project, so that the app runs Ruby code on iPhone, iPad, and the Simulator. You need an app target you build with Xcode on a Mac, and native code (C, Objective-C, or Swift through a bridging header) that can call C.
+This guide shows you how to put Outfit's iOS ruby in an app for iPhone and iPad, and run a Ruby script in it. It works in an existing Xcode project, in Swift or Objective-C. You need a Mac with Apple silicon and Xcode, and a deployment target of iOS 15 or later.
 
-## Add CRuby's framework
+An iOS app can load compiled code only from frameworks in its bundle. So Ruby's library is a framework that you add to your target, and a build phase makes a framework of each of Ruby's extensions.
 
-Download `ruby-VERSION.ios.tar.gz` from [the newest release](https://github.com/outfit-rb/builds/releases/latest), and unpack it. Add `ruby-ios/OutfittedRuby.xcframework` to the app target, and set it to **Embed & Sign**. Xcode takes its `ios-arm64` slice for a device and its `ios-arm64-simulator` slice for the Simulator.
+## Add the ruby to the project
 
-Each slice holds, beside `OutfittedRuby.framework`, the rest of the ruby for that slice: `lib/ruby`, `libexec/cert.pem`, `include/`, `outfit.links`, and `privacy/`. [What a release holds](../reference/releases.md#the-ios-archive) describes each.
+1. Download the ruby, check it, and unpack it:
 
-## Put the ruby's root in the app
+   ```console
+   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.ios.tar.gz
+   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+   % sha256sum -c --ignore-missing SHA256SUMS
+   ruby-4.1.0-preview2.ios.tar.gz: OK
+   % tar -xzf ruby-4.1.0-preview2.ios.tar.gz
+   ```
 
-The ruby's root is the folder its `lib/` and `libexec/` are in. With a build phase, copy the slice's `lib/` and `libexec/` into one folder in the app's bundle, such as `Ruby/`, taking the slice for the platform Xcode builds: `ios-arm64` when `PLATFORM_NAME` is `iphoneos`, and `ios-arm64-simulator` when it is `iphonesimulator`. Leave out `include/`, which you need only to compile. The two slices' extensions are compiled for different platforms, so CRuby in an app built for one platform can't load the other slice's extensions.
+2. Move `ruby-ios/OutfittedRuby.xcframework` into your project's folder, beside its `.xcodeproj`, and drag it into the project in Xcode.
+3. In your target's **General** settings, under **Frameworks, Libraries, and Embedded Content**, set `OutfittedRuby.xcframework` to **Embed & Sign**.
+4. In the target's **Build Settings**:
+   - Set **User Script Sandboxing** (`ENABLE_USER_SCRIPT_SANDBOXING`) to **No**. The build phase writes into the app's bundle, which the sandbox forbids.
+   - Add `$(BUILT_PRODUCTS_DIR)/OutfittedRuby.framework/Headers` to **Header Search Paths** (`HEADER_SEARCH_PATHS`).
 
-## Give each extension a framework
+## Add your Ruby code
 
-iOS loads a dynamic library in an app only from a framework in the app's `Frameworks` folder. Each of CRuby's extensions is a dynamic library at its path under `lib/ruby`, where CRuby looks for it. So you make each one a framework, and its path in the ruby's root a symbolic link to that framework's binary, as Apple recommends in [Embedding nonstandard code structures in a bundle](https://developer.apple.com/documentation/xcode/embedding-nonstandard-code-structures-in-a-bundle) for code loaded by a path where code can't sit.
+Make a folder named `program` beside the `.xcodeproj`, and don't add it to the target: the build phase copies it into the app. Save this in it as `main.rb`:
 
-`outfit.links` lists CRuby's library and each extension, a line each: the framework's name, a tab, and the path under the slice:
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```ruby
+require "json"
 
-```text
-OutfittedRuby	lib/libruby.dylib
-outfittedrubyext.continuation.bundle	lib/ruby/4.1.0+8/arm64-darwin/continuation.bundle
-```
-
-The first line is CRuby's library. `OutfittedRuby.framework` is already embedded, so in the ruby's root, make `lib/libruby.dylib` a relative symbolic link to the binary of `OutfittedRuby.framework` in the app's `Frameworks` folder.
-
-For every other line, whose framework is `NAME` and whose extension is at `PATH`:
-
-1. In each slice, make `NAME.framework`, with the extension's file as its binary, `NAME`, and set that binary's install name to `@rpath/NAME.framework/NAME` with `install_name_tool -id`.
-2. Give the framework an `Info.plist` with the keys of `OutfittedRuby.framework`'s, `CFBundleExecutable` and `CFBundleName` set to `NAME`, and a `CFBundleIdentifier` that begins with your app's identifier and ends in `NAME`, with any character other than a letter, a digit, a hyphen, or a period replaced by a hyphen.
-3. If the slice's `privacy/` holds `NAME.xcprivacy`, copy it into the framework as `PrivacyInfo.xcprivacy`.
-4. Pack the two slices' frameworks into `NAME.xcframework` with `xcodebuild -create-xcframework`, and add it to the app target as **Embed & Sign**, without linking it: CRuby loads the extension itself.
-5. In the ruby's root, replace the extension's file at `PATH` with a relative symbolic link to `Frameworks/NAME.framework/NAME` in the app's bundle, since iOS refuses a dynamic library outside a framework. The link dangles in the project, and leads to the framework once the app is built.
-
-CRuby then finds each extension at the path it has in a desktop ruby, and iOS loads it from its framework.
-
-## Start CRuby
-
-Before CRuby starts, set `ruby_embed_libruby_path` to the full path of `lib/libruby.dylib` in the ruby's root in the app's bundle, so that CRuby takes its root from there instead of from where iOS put its framework. Then start CRuby with its embedding API, as a desktop program that embeds Ruby does. Add `OutfittedRuby.framework/Headers` to the target's **Header Search Paths**, so that the compiler finds CRuby's headers for `#include <ruby.h>`:
-
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```c
-#include <ruby.h>
-
-extern const char *ruby_embed_libruby_path;
-
-int run_ruby(const char *root_libruby, int argc, char **argv)
-{
-    ruby_embed_libruby_path = root_libruby;
-    ruby_sysinit(&argc, &argv);
-    RUBY_INIT_STACK;
-    ruby_init();
-    return ruby_run_node(ruby_options(argc, argv));
-}
+puts RUBY_DESCRIPTION
+puts JSON.generate(encoding: Encoding.default_external, folder: __dir__)
 ```
 <!-- SPDX-SnippetEnd -->
 
-Pass `argv` as the `ruby` command would take it, such as `{"ruby", "/path/to/main.rb"}`. [What a program that embeds a patched ruby sets](../reference/patches.md#ruby_embed_libruby_path) describes `ruby_embed_libruby_path`.
+If your code uses gems, install them into that folder from a `Gemfile` there, with a macOS ruby of the same version. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. The gems have to be written in Ruby alone, since nothing here compiles one for iOS.
 
-iOS discards what your Ruby code writes to standard output and standard error in an app. To see it, read both from pipes, or send them to the system log.
+## Add the build phase
+
+In the target's **Build Phases**, add a **New Run Script Phase**, and put it after **Embed Frameworks**. Turn off **Based on dependency analysis**, and give it this script:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```sh
+set -eu
+slice="$PROJECT_DIR/OutfittedRuby.xcframework/ios-arm64"
+platform=iPhoneOS
+if [ "$PLATFORM_NAME" = iphonesimulator ]; then
+  slice="$slice-simulator"
+  platform=iPhoneSimulator
+fi
+app="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+frameworks="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH"
+
+# Ruby's library, its CA certificates, and your code.
+rsync -a --delete "$slice/lib" "$slice/libexec" "$PROJECT_DIR/program" "$app/"
+
+# Each extension becomes a framework, with a link where Ruby looks for it.
+while IFS="$(printf '\t')" read -r name path; do
+  framework="$frameworks/$name.framework"
+  if [ "$name" != OutfittedRuby ]; then
+    mkdir -p "$framework"
+    mv -f "$app/$path" "$framework/$name"
+    cat > "$framework/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>$name</string>
+  <key>CFBundleIdentifier</key><string>$PRODUCT_BUNDLE_IDENTIFIER.$name</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>$name</string>
+  <key>CFBundlePackageType</key><string>FMWK</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleSupportedPlatforms</key><array><string>$platform</string></array>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>MinimumOSVersion</key><string>15.0</string>
+</dict>
+</plist>
+PLIST
+    if [ -f "$slice/privacy/$name.xcprivacy" ]; then
+      cp "$slice/privacy/$name.xcprivacy" "$framework/PrivacyInfo.xcprivacy"
+    fi
+    if [ "${CODE_SIGNING_ALLOWED:-NO}" = YES ]; then
+      codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" "$framework"
+    fi
+  fi
+  up="$(dirname "$path" | sed 's:[^/][^/]*:..:g')"
+  ln -sf "$up/Frameworks/$name.framework/$name" "$app/$path"
+done < "$slice/outfit.links"
+```
+<!-- SPDX-SnippetEnd -->
+
+Each line of `outfit.links` has the name of a framework and the path where Ruby looks for the extension. The script moves the extension into the framework, signs it with your app's identity, and leaves a link at the path.
+
+## Start Ruby
+
+1. Add a C file to the target, `run_ruby.c`:
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```c
+   #include <limits.h>
+   #include <locale.h>
+   #include <stdio.h>
+   #include <stdlib.h>
+   #include <ruby.h>
+   #include "run_ruby.h"
+
+   RUBY_EXTERN const char *ruby_embed_libruby_path;
+
+   int
+   run_ruby(const char *folder, const char *script)
+   {
+       static char libruby[PATH_MAX];
+       char *arguments[] = { "ruby", (char *)script, NULL };
+       char **argv = arguments;
+       int argc = 2;
+
+       snprintf(libruby, sizeof libruby, "%s/lib/libruby.dylib", folder);
+       ruby_embed_libruby_path = libruby;
+       setenv("LANG", "en_US.UTF-8", 0);
+       setlocale(LC_CTYPE, "");
+
+       ruby_sysinit(&argc, &argv);
+       RUBY_INIT_STACK;
+       ruby_init();
+       return ruby_run_node(ruby_options(argc, argv));
+   }
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+   Its header is `run_ruby.h`:
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```c
+   int run_ruby(const char *folder, const char *script);
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+   The two lines about the locale make Ruby's encodings UTF-8. iOS starts an app with no `LANG`, and without both lines Ruby takes US-ASCII for its default external and filesystem encodings, so a path with other characters comes back as bytes.
+
+2. Import the header where your code can see it. In Swift, that is the project's bridging header:
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```c
+   #include "run_ruby.h"
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+3. Start Ruby once, on a thread of its own, with a stack of 8 MB. A new thread otherwise has 512 KB, too little for deeply nested Ruby code, and Ruby on the main thread would keep the app from answering touches.
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```swift
+   let ruby = Thread {
+       let app = Bundle.main.bundlePath
+       let status = run_ruby(app, app + "/program/main.rb")
+       print("Ruby ended with status \(status)")
+   }
+   ruby.stackSize = 8 << 20
+   ruby.start()
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+Run the app. Xcode's console shows Ruby's version, a line of JSON with `"encoding":"UTF-8"` and the folder of your code in the app, and then `Ruby ended with status 0`.
+
+## Call Ruby from your app
+
+`run_ruby` runs one script to its end. To call Ruby from Swift as the app runs, give Ruby something to do for as long as the app lives, such as a loop that takes work from a queue, and call Ruby's C API only from the thread that started it. After `ruby_run_node` returns, Ruby can't start again in the same process.
+
+[Ruby's guide to its C API](https://docs.ruby-lang.org/en/master/extension_rdoc.html) covers calling methods and converting objects.
+
+## Trust your own CA certificates
+
+Ruby's OpenSSL trusts [the certificates in the ruby](../reference/rubies.md#ca-certificates), and can't read the ones a person added in iOS' settings. If your app connects to a server whose certificate comes from another authority, put a PEM file in your `program` folder, and name it before `ruby_sysinit`:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
+```c
+RUBY_EXTERN const char *ruby_embed_ssl_cert_file;
+```
+<!-- SPDX-SnippetEnd -->
+
+[`ruby_embed_ssl_cert_file`](../reference/patches.md#ruby_embed_ssl_cert_file) has the details.
+
+## What doesn't work on iOS
+
+- An app can't start another program, so [`system`, `Process.spawn`, and `fork` fail](../reference/rubies.md#on-ios).
+- The Simulator runs commands that you give to backticks and `IO.popen`, and an iPhone doesn't, so don't take the Simulator's word for them.
+- Ruby starts in the folder `/`. Find your files from `__dir__`.
+- The app's bundle is read-only. Write files under `Dir.home` or `Dir.tmpdir`.
+- Ruby has no JIT there, since iOS doesn't let an app run code that it writes.
+
+Before you submit the app, read [Licenses in a ruby](../explanation/licenses-in-a-ruby.md).

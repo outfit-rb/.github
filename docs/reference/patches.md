@@ -1,191 +1,140 @@
-# Outfit's patches
+# Patches
 
-## A line of Ruby's folder
+[outfit-rb/patches](https://github.com/outfit-rb/patches) has every change that Outfit makes to the source of Ruby and of OpenSSL, each as a patch file that `git apply` takes. A patch begins with its reason, its platforms, and its sources. [How to apply a series of patches](../how-to/apply-a-series.md) shows how to build with them, and [Changes to Ruby's source](../explanation/changes-to-rubys-source.md) explains why they exist.
 
-A line of Ruby is every release of one major and minor version of Ruby, such as 4.1.0-preview2, 4.1.0, and 4.1.1 for the 4.1 line; Ruby's maintainers call it a branch or a release series. In [outfit-rb/patches](https://github.com/outfit-rb/patches), each folder named for a line of Ruby, such as `4.1`, holds:
+## Layout
 
-| File | What it is |
+| Path | Contents |
 | - | - |
-| `NAME.patch` | one change to Ruby's source: a header, then a diff that `git apply` applies |
-| `series.yml` | for each platform, the names of its patches, in the order to apply them |
-| `source.yml` | the release of Ruby the folder's patches are for: its `url`, its `sha256`, and its `revision` |
-| `master.yml` | only in the folder of the line that Ruby's master is of: the record of a commit of Ruby's master that the folder's patches are for too. It holds the commit's whole hash as `revision`, the `date` of the commit, master's `version` at it, the container `image` whose tools make Ruby's source from the commit, the `sha256` of the commit's files, and the `sha256` of each bundled gem in `gems`. |
+| `4.1/` | the patches to Ruby 4.1, a folder for each minor version of Ruby, called a line |
+| `openssl/3.5/` | the patches to OpenSSL 3.5 |
+| `LINE/NAME.patch` | a patch |
+| `LINE/series.yml` | for each platform, the names of its patches, in the order they apply |
+| `LINE/source.yml` | the release every series of the line is proven to apply to: its URL and SHA-256 |
+| `4.1/master.yml` | the commit of Ruby's master that every series of the line is proven to apply to as well, and what Ruby's source is made from at that commit |
 
-Platforms are named as RubyGems names them, such as `x64-mingw-ucrt`, and `ios` and `android` for the phones.
+The platforms in `series.yml` are `ios`, `android`, and RubyGems' names of the others: `arm64-darwin`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, `aarch64-linux-musl`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`. The two architectures of a system have the same series.
 
-## A line of OpenSSL's folder
+Outfit's CI applies every series to both sources on each push. A workflow moves `source.yml` to Ruby's newest release of the line, and `master.yml` to master's newest commit, once a day, when every series applies to it.
 
-A line of OpenSSL is every release of one major and minor version of OpenSSL, such as 3.5.10 and 3.5.11 for the 3.5 line. Outfit's rubies link OpenSSL into their openssl extension, built from OpenSSL's source with Outfit's patches. In outfit-rb/patches, the folder `openssl` holds a folder for each line of OpenSSL, such as `openssl/3.5`, laid out as a line of Ruby's folder is:
+## Patches to Ruby 4.1
 
-| File | What it is |
-| - | - |
-| `NAME.patch` | one change to OpenSSL's source: a header, then a diff that `git apply` applies |
-| `series.yml` | for each platform, the names of its patches, in the order to apply them |
-| `source.yml` | the release of OpenSSL the folder's patches are for: its `version`, its `url`, and its `sha256` |
+### Compiling Ruby
 
-Every series of a line of OpenSSL's folder applies, with `git apply`, to the release in the folder's `source.yml`. A series may apply to other releases of its line, but nothing checks that it does.
+| Patch | Platforms | What changes |
+| - | - | - |
+| [`psych-given-libyaml`](https://github.com/outfit-rb/patches/blob/trunk/4.1/psych-given-libyaml.patch) | iOS, Android | psych's `extconf.rb` takes the libyaml in the folder that `--with-libyaml-dir` gives. It first asked `pkg-config`, which in a cross build finds the building computer's. |
+| [`configure-android-target-once`](https://github.com/outfit-rb/patches/blob/trunk/4.1/configure-android-target-once.patch) | Android | `configure` names Android once in `RUBY_PLATFORM`: `aarch64-linux-android`, not `aarch64-linux-android-android`. |
+| [`configure-android-unversioned-libruby`](https://github.com/outfit-rb/patches/blob/trunk/4.1/configure-android-unversioned-libruby.patch) | Android | `configure` names the shared library `libruby.so`, with no version after it, since Android's package installer extracts only files named `lib*.so`. |
+| [`compilers-android-tls-alias`](https://github.com/outfit-rb/patches/blob/trunk/4.1/compilers-android-tls-alias.patch) | Android | Ruby gives its thread-local variable `ruby_current_ec` no second name, which the NDK can't link for an API level below 29. |
+| [`configure-macos-check-on-macos`](https://github.com/outfit-rb/patches/blob/trunk/4.1/configure-macos-check-on-macos.patch) | iOS | `configure` checks the version of macOS only when it builds for macOS, so it no longer refuses iOS. |
+| [`vm-dump-without-system`](https://github.com/outfit-rb/patches/blob/trunk/4.1/vm-dump-without-system.patch) | iOS | Ruby compiles without the C library's `system()`, which it calls after a crash to run the command in `RUBY_ON_BUG`. |
+| [`process-spawn-without-system`](https://github.com/outfit-rb/patches/blob/trunk/4.1/process-spawn-without-system.patch) | iOS | Ruby compiles without `system()`. Where it also has no `fork`, `Process.spawn` raises `Errno::EPERM`, and `Kernel#system` returns `nil`. |
+| [`file-apple-cfstring-without-fork`](https://github.com/outfit-rb/patches/blob/trunk/4.1/file-apple-cfstring-without-fork.patch) | iOS | Ruby compiles for an Apple system without `fork`. |
+| [`file-linux-types`](https://github.com/outfit-rb/patches/blob/trunk/4.1/file-linux-types.patch) | musl Linux | `file.c` compiles with musl: it includes the Linux kernel's header for `__u32` and `__u64`. The build needs those headers, which Alpine has in `linux-headers`. |
 
-## Which Ruby sources a line's series apply to
+### Finding Ruby's files
 
-Every series of a line's folder applies, with `git apply`, to the release in the folder's `source.yml`, and, in the folder of the line that Ruby's master is of, to Ruby's source at the commit of master that its `master.yml` holds. For example, while master's version is 4.1.0-dev, the `4.1` folder holds `master.yml`, and each of its series applies to Ruby 4.1.0-preview2 and to Ruby's master at the commit in `4.1/master.yml`. A series may apply to other releases of its line, and to master at other commits, but nothing checks that it does.
+| Patch | Platforms | What changes |
+| - | - | - |
+| [`ruby-embed-libruby-path`](https://github.com/outfit-rb/patches/blob/trunk/4.1/ruby-embed-libruby-path.patch) | iOS, Android | A program that embeds Ruby can set [`ruby_embed_libruby_path`](#ruby_embed_libruby_path). |
+| [`ruby-executed-path-prefix`](https://github.com/outfit-rb/patches/blob/trunk/4.1/ruby-executed-path-prefix.patch) | Android, glibc Linux, musl Linux | When Ruby's standard library isn't beside `libruby`, a Ruby built with `--enable-load-relative` looks for it beside the path the program was started by. An Android app can so start Ruby through a link, `ROOT/bin/ruby`. |
+| [`prism-embed-source-path`](https://github.com/outfit-rb/patches/blob/trunk/4.1/prism-embed-source-path.patch) | Android | A program that embeds Ruby can set [`ruby_embed_source_path`](#ruby_embed_source_path), which Prism follows. |
+| [`ruby-embed-source-path`](https://github.com/outfit-rb/patches/blob/trunk/4.1/ruby-embed-source-path.patch) | Android | The reader that `--parser=parse.y` uses follows `ruby_embed_source_path` too. Apply it with `prism-embed-source-path`, which defines the variable. |
+| [`ruby-windows-script-name-encoding`](https://github.com/outfit-rb/patches/blob/trunk/4.1/ruby-windows-script-name-encoding.patch) | Windows | Ruby runs a script whose path has characters that the locale's code page lacks. |
+| [`ruby-windows-load-path-encoding`](https://github.com/outfit-rb/patches/blob/trunk/4.1/ruby-windows-load-path-encoding.patch) | Windows | Ruby gives each entry of `$LOAD_PATH` an encoding, so that a program can join it with a path outside ASCII. |
 
-Ruby's repository holds no `configure`, which some patches change, so the source that a series applies to for master is made from the commit as Ruby makes its snapshots, with Ruby's `tool/make-snapshot`. `master.yml` holds a SHA-256 or a digest for everything that source is made from, so anyone can make the same source on any later day, and nothing depends on a tarball that Ruby serves for a day. From a checkout of [outfit-rb/build-tools](https://github.com/outfit-rb/build-tools) at the commit that `.github/workflows/ci.yml` in outfit-rb/patches calls its `source.yml` at, with docker or podman installed, run:
+### Finding CA certificates
 
-```console
-$ .github/scripts/ruby-source.sh make ../patches/4.1/master.yml ../ruby-master
-```
+| Patch | Platforms | What changes |
+| - | - | - |
+| [`ruby-embed-ssl-cert-file`](https://github.com/outfit-rb/patches/blob/trunk/4.1/ruby-embed-ssl-cert-file.patch) | all | A program that embeds Ruby can set [`ruby_embed_ssl_cert_file`](#ruby_embed_ssl_cert_file). |
+| [`openssl-bundled-cert-file-fallback`](https://github.com/outfit-rb/patches/blob/trunk/4.1/openssl-bundled-cert-file-fallback.patch) | Android, macOS, glibc Linux, musl Linux | `openssl.rb` sets `SSL_CERT_FILE` to `libexec/cert.pem` in Ruby's folder when the computer has no CA certificate file, and `SSL_CERT_FILE` and `SSL_CERT_DIR` are unset or empty. |
+| [`openssl-bundled-cert-file`](https://github.com/outfit-rb/patches/blob/trunk/4.1/openssl-bundled-cert-file.patch) | iOS | The same, whatever files the computer has. |
+| [`openssl-windows-bundled-cert-file`](https://github.com/outfit-rb/patches/blob/trunk/4.1/openssl-windows-bundled-cert-file.patch) | Windows | The same, whatever files the computer has, with `etc/ssl/cert.pem` in the folder of Ruby's standard library. |
+| [`openssl-android-default-cert-file`](https://github.com/outfit-rb/patches/blob/trunk/4.1/openssl-android-default-cert-file.patch) | Android | OpenSSL reads `SSL_CERT_FILE` and `SSL_CERT_DIR` in an Android app, where it otherwise ignores the environment. |
 
-It writes `ruby-master/ruby-source.tar.gz`, a gzip tarball shaped as a release's.
+### Running as Ruby does elsewhere
 
-Each day, once every series applies to Ruby's source at master's newest commit, Outfit's automation moves `master.yml` to that commit, and into the next line's folder once master's version is of that line. When a series doesn't apply, `master.yml` stays at the newest commit every series applies to, until a change to the series lets the record move, so a `date` of several days ago can mean that some series doesn't apply to master as it is now. Compare the record's `revision` with your source's.
+| Patch | Platforms | What changes |
+| - | - | - |
+| [`openssl-windows-winsock-first`](https://github.com/outfit-rb/patches/blob/trunk/4.1/openssl-windows-winsock-first.patch) | Windows | The openssl extension calls Windows' socket functions, not the functions of the same names in Ruby's DLL, which made every TLS connection fail on ARM64. |
+| [`file-getgroups-failure`](https://github.com/outfit-rb/patches/blob/trunk/4.1/file-getgroups-failure.patch) | iOS | `File::Stat#readable?` and its siblings answer when `getgroups` fails, as it does in the iOS Simulator, where they raised `ArgumentError`. |
+| [`process-spawn-chdir-saves-copy`](https://github.com/outfit-rb/patches/blob/trunk/4.1/process-spawn-chdir-saves-copy.patch) | iOS | `Dir.pwd` works after a `Process.spawn` or `system` with `chdir:`, where it crashed a Ruby without `fork`. |
+| [`setproctitle-phones`](https://github.com/outfit-rb/patches/blob/trunk/4.1/setproctitle-phones.patch) | iOS, Android | `$0 =` and `Process.setproctitle` change the name the system shows for an app's process. |
+| [`umask-permission-bits`](https://github.com/outfit-rb/patches/blob/trunk/4.1/umask-permission-bits.patch) | Android | `File.umask` and the `umask:` option drop the bits beyond `0777`, for which Android ends the process. |
+| [`process-android-unprivileged-ids`](https://github.com/outfit-rb/patches/blob/trunk/4.1/process-android-unprivileged-ids.patch) | Android | The methods that change user and group IDs answer as Linux does for a process without privileges, where Android ends the process. |
+| [`dir-iftodt`](https://github.com/outfit-rb/patches/blob/trunk/4.1/dir-iftodt.patch) | Android | `Dir.glob` finds files under a `Dir` opened by a relative path, and reads each entry's type without a `stat`. |
+| [`dir-fdsan-shared-descriptor`](https://github.com/outfit-rb/patches/blob/trunk/4.1/dir-fdsan-shared-descriptor.patch) | Android | `Dir.for_fd` can share a descriptor with another `Dir`, where Android ended the process. |
+| [`process-fork-child-exit`](https://github.com/outfit-rb/patches/blob/trunk/4.1/process-fork-child-exit.patch) | Android | A child that `fork` runs a block in ends without running the app's C exit handlers, which made Android abort it. |
 
-## A patch's header
+## Patches to OpenSSL 3.5
 
-Every patch, Ruby's and OpenSSL's, begins with a header, then a line `---`, then its diff:
+| Patch | Platforms | What changes |
+| - | - | - |
+| [`system-default-cert-paths`](https://github.com/outfit-rb/patches/blob/trunk/openssl/3.5/system-default-cert-paths.patch) | Android, macOS, glibc Linux, musl Linux | OpenSSL's default CA certificates are the first file and folder that the process can read among those where systems keep them, not a path fixed when OpenSSL was compiled. |
 
-| Part | What it holds |
-| - | - |
-| `Subject:` line | the change, in one line |
-| paragraphs | what goes wrong without the patch, and what the change is |
-| `Platforms:` line | the platforms the patch is for, separated by commas |
-| `Sources:` list | the source code, documentation, and files that show why, each with its version or line |
+[CA certificates](rubies.md#ca-certificates) has the order that the patches to Ruby and OpenSSL give together.
 
-A patch that holds another project's code under that project's license also has `SPDX-SnippetBegin` and its `SPDX-` lines after its `Sources:` list, and `SPDX-SnippetEnd` after its diff. `git apply` reads neither.
+## Variables for a program that embeds Ruby
 
-## Which patches are for which platform
-
-A folder's `series.yml` lists each platform's patches, and each patch's `Platforms:` line lists the platforms the patch is for. The two always agree.
-
-The patches to `openssl.rb` in a line of Ruby's series tell OpenSSL where a ruby's CA certificates are, for the OpenSSL that the same platform's series in `openssl/` patches. Apply a platform's series of Ruby's line and of OpenSSL's line together.
-
-## What a program that embeds a patched ruby sets
-
-A program that embeds a ruby built with these patches can set three variables that a ruby built without them doesn't have.
+A program that embeds a patched Ruby can set these C variables, which `libruby` exports. Declare each with `RUBY_EXTERN`, and set it before `ruby_sysinit`. Ruby reads the string where it is, so keep it in memory for as long as Ruby runs. Each is `NULL` until you set it, and Ruby then works as if it weren't patched.
 
 ### `ruby_embed_libruby_path`
 
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
 ```c
-extern const char *ruby_embed_libruby_path;
+RUBY_EXTERN const char *ruby_embed_libruby_path;
 ```
 <!-- SPDX-SnippetEnd -->
 
-The path CRuby takes its prefix from, in place of the path of the file that holds CRuby's library, `libruby`.
+**Platforms:** iOS, Android
 
-- **Platforms:** `ios`, `android`.
-- **Default:** `NULL`.
-- **When it is `NULL`:** CRuby takes the path of the file that holds `libruby`, as unpatched CRuby does. On `ios`, `arm64-darwin`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`, it keeps that path's prefix. On `android`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, and `aarch64-linux-musl`, CRuby also checks that the prefix holds at least one of its library folders, those of `ruby_initial_load_paths` in its source. When the prefix holds none, as when an Android app's program and `libruby` sit in the folder of native libraries, apart from the ruby's `lib/ruby`, CRuby takes its prefix from the first of these paths whose prefix holds one:
-  1. `AT_EXECFN`, the path the program was executed by, which a search of `PATH` has made whole. For a `#!` script, it is the script's path.
-  2. `argv[0]`. For a `#!` script, it is the path of the script's interpreter.
+The path that a Ruby built with `--enable-load-relative` takes for that of its shared library, in place of the one the system gives. Ruby looks for its standard library from there: with `ROOT/lib/libruby.so`, in `ROOT/lib/ruby`.
 
-  A path counts only while it leads to the file that is running, the file `/proc/self/exe` leads to. CRuby tries it with its folder's real path, so `./ruby` run inside `ROOT/bin` is `ROOT/bin/ruby`, and then through each link it leads through, one at a time, so a link in another folder leads on to `ROOT/bin/ruby`. A relative path leads from the folder the program started in, whatever `-C` or `-x` change later. CRuby takes the prefix of such a path as it does from `libruby`'s: `ROOT/bin/ruby` gives `ROOT`. When neither path gives a prefix that holds a library folder, CRuby keeps `libruby`'s. In a process that runs with `AT_SECURE` set, such as a set-user-ID program, CRuby takes neither path, since whoever starts a program chooses both. The Linux platforms have no `ruby_embed_libruby_path` to set, so their rubies always take the prefix this way. When a program sets the variable, CRuby takes that path whatever the program was started by.
-- **When to set it:** before CRuby starts, before `ruby_init`. Keep the string valid while CRuby runs.
-- **What CRuby does with it:** in a ruby built with `--enable-load-relative`, CRuby takes its prefix, and from it `RbConfig`, `$LOAD_PATH`, and where `gem` installs, from this path as it would from its library's. Give the path of the library file under the ruby's root, such as `ROOT/lib/libruby.so`. CRuby built without `--enable-load-relative` doesn't read it.
-- **Defined in:** libruby, and exported from a shared libruby.
+Ruby resolves the symbolic links in the path's folder, and keeps the file's name as you gave it. So `$LOAD_PATH` and `RbConfig` name the same folders when the path leads through a link, as an Android app's files folder does: `/data/user/0/PACKAGE/files` is a link to `/data/data/PACKAGE/files`, and both use the second. If the path has no folder, or Ruby can't resolve the folder, Ruby keeps the whole path as you gave it.
 
-### `ruby_embed_source_path`
-
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```c
-extern int (*ruby_embed_source_path)(const char *path, char *buffer, size_t size);
-```
-<!-- SPDX-SnippetEnd -->
-
-A function CRuby calls for each Ruby file it reads by path, which may give CRuby another file to read in its place.
-
-- **Platforms:** `android`.
-- **Default:** `NULL`, with which CRuby reads each file at its path.
-- **When CRuby calls it:** each time it reads a Ruby file by its path: the main script, `load`, `require`, `RubyVM::InstructionSequence.compile_file`, and, with `--parser=parse.y`, every file that parser reads.
-- **What the function does:** to have CRuby read another file, write that file's path into `buffer`, NUL-terminated and at most `size` bytes with the NUL, and return nonzero. To have CRuby read the file at `path`, return 0.
-- **What stays the same:** `path` stays the file's name in `__FILE__`, `$0`, backtraces, and messages, whichever file CRuby reads.
-- **Defined in:** libruby, and exported from a shared libruby.
+The file itself doesn't have to exist.
 
 ### `ruby_embed_ssl_cert_file`
 
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
 ```c
 RUBY_EXTERN const char *ruby_embed_ssl_cert_file;
 ```
 <!-- SPDX-SnippetEnd -->
 
-The CA certificate file that the openssl extension's OpenSSL trusts by default, in place of OpenSSL's default certificate file.
+**Platforms:** all
 
-- **Platforms:** every platform with a series: `ios`, `android`, `arm64-darwin`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, `aarch64-linux-musl`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`.
-- **Default:** `NULL`, with which OpenSSL takes its default certificate file, as with unpatched CRuby.
-- **When to set it:** before CRuby starts, before `ruby_init`. Keep the string valid while CRuby runs, and don't change it.
-- **What CRuby does with it:** `OpenSSL::X509::Store#set_default_paths` loads the certificates in this file in place of OpenSSL's default certificate file, and `OpenSSL::X509::DEFAULT_CERT_FILE` is this path. So OpenSSL trusts them for every connection that verifies against the default store, such as those of `Net::HTTP` and RubyGems, and those of an `OpenSSL::SSL::SSLContext` whose `set_params` is given no `ca_file`, `ca_path`, or `cert_store`.
-- **The environment:** OpenSSL takes this file whatever `SSL_CERT_FILE` holds, and CRuby puts nothing in `ENV` for it. OpenSSL still looks in its default certificate folder too, `OpenSSL::X509::DEFAULT_CERT_DIR`, or the folder in `SSL_CERT_DIR`.
-- **A file OpenSSL can't read:** the store gets no certificates from it, and `set_default_paths` raises nothing, as with OpenSSL's default file. Connections that verify against the default store then fail.
-- **Read by:** the openssl extension in CRuby's source. A newer version of the openssl gem, installed in its place, doesn't read it.
-- **Defined in:** libruby, and exported from a shared libruby. `RUBY_EXTERN`, from `ruby.h`, is `extern`, and on Windows `extern __declspec(dllimport)`, as a variable that a program takes from a DLL needs. A program that loads libruby when it runs, rather than linking it, sets the variable through the address that `dlsym` gives for its name, or `GetProcAddress` on Windows.
+The file of CA certificates, in PEM format, that OpenSSL trusts by default. `OpenSSL::X509::Store#set_default_paths` loads it, and `OpenSSL::X509::DEFAULT_CERT_FILE` is its path. It takes the place of the file in `SSL_CERT_FILE`, which OpenSSL then ignores, and Ruby's `ENV` doesn't have it, so the programs Ruby starts don't inherit it.
 
-To honor `SSL_CERT_FILE`, as a ruby's `bin/ruby` does, name the file in `SSL_CERT_FILE` when it is set and not empty, and the file the program ships otherwise:
+If OpenSSL can't read the file, `set_default_paths` raises nothing, and connections fail because no certificate is trusted.
 
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+### `ruby_embed_source_path`
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
 ```c
-#include <ruby.h>
-#include <stdlib.h>
-
-RUBY_EXTERN const char *ruby_embed_ssl_cert_file;
-
-/* Before ruby_init: bundle is the path of the CA file the program ships. */
-static void
-name_ca_file(const char *bundle)
-{
-    const char *named = getenv("SSL_CERT_FILE");
-
-    ruby_embed_ssl_cert_file = named != NULL && named[0] != '\0' ? named : bundle;
-}
+RUBY_EXTERN int (*ruby_embed_source_path)(const char *path, char *source, size_t size);
 ```
 <!-- SPDX-SnippetEnd -->
 
-## Where a patched ruby's OpenSSL finds CA certificates
+**Platforms:** Android
 
-A ruby built with these patches trusts by default the CA certificates of the first of these that it finds, on every platform:
+A function that Ruby calls with the path of each Ruby file it is about to read: the main script, and the files that `load`, `require`, and `RubyVM::InstructionSequence.compile_file` read. To have Ruby read another file in its place, write that file's path to `source`, which has room for `size` bytes, 4096, and return a number other than 0. Otherwise, return 0.
 
-1. The file in `SSL_CERT_FILE`, or the folder in `SSL_CERT_DIR`, when either is set and not empty.
-2. The computer's CA certificate file: the first of these that the process can read, on every platform but `ios`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`:
-   1. `/etc/ssl/certs/ca-certificates.crt`
-   2. `/etc/pki/tls/certs/ca-bundle.crt`
-   3. `/etc/ssl/ca-bundle.pem`
-   4. `/etc/ssl/cert.pem`
-3. The ruby's own file: `libexec/cert.pem`, two folders above the ruby's `bin/ruby`, or on Windows `etc/ssl/cert.pem` in Ruby's library folder, `RbConfig::CONFIG["rubylibdir"]`.
+The file keeps the path that Ruby asked for in `__FILE__`, `$0`, backtraces, and messages.
 
-A program that embeds the ruby and sets [`ruby_embed_ssl_cert_file`](#ruby_embed_ssl_cert_file) has OpenSSL take that file in place of all three.
+## Licenses
 
-### The computer's file
+The patches are under [MIT-0](https://github.com/outfit-rb/patches/blob/trunk/LICENSES/MIT-0.txt), which doesn't set any conditions. Five have code adapted from another project, between `SPDX-SnippetBegin` and `SPDX-SnippetEnd`, and that project's license requires you to keep its copyright notice:
 
-With `openssl/3.5/system-default-cert-paths.patch`, each time a program asks, OpenSSL's default CA certificate file is the first of the four files that the process can read, and the file compiled into it when it can read none. Its default folder is the first of `/etc/ssl/certs` and `/etc/pki/tls/certs` that the process can read, and the folder compiled into it when it can read neither. `SSL_CERT_FILE` and `SSL_CERT_DIR` still name a file and a folder in their place.
-
-- **Platforms:** `arm64-darwin`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, `aarch64-linux-musl`, and `android`.
-- **On iOS:** OpenSSL isn't patched. An app on an iPhone can't read the computer's files, and an app in the iOS Simulator reads the Mac's, so the iOS ruby looks at none of them, in the Simulator too.
-- **On Windows:** OpenSSL isn't patched. Windows keeps its CA certificates in its certificate store, not in any of the four files.
-
-### The ruby's own file
-
-Before CRuby loads the openssl extension, `openssl.rb` sets `SSL_CERT_FILE` to the ruby's own file when that file exists, `SSL_CERT_FILE` and `SSL_CERT_DIR` are each unset or empty, and, on a platform that looks at the computer's files, the computer has none of the four:
-
-| Platforms | Patch |
-| - | - |
-| `arm64-darwin`, `x86_64-linux`, `aarch64-linux`, `x86_64-linux-musl`, `aarch64-linux-musl`, `android` | `4.1/openssl-bundled-cert-file-fallback.patch` |
-| `ios` | `4.1/openssl-bundled-cert-file.patch` |
-| `x64-mingw-ucrt`, `aarch64-mingw-ucrt` | `4.1/openssl-windows-bundled-cert-file.patch` |
-
-So wherever a ruby trusts its own file, `ENV["SSL_CERT_FILE"]` holds that file's path after `require "openssl"`, and every process the ruby starts inherits it, as with any environment variable. `openssl.rb` sets the same in a program that embeds the ruby as in the ruby's `bin/ruby`, whatever file `ruby_embed_ssl_cert_file` holds.
-
-## What the Android ruby's openssl extension reads
-
-OpenSSL ignores every environment variable in a process whose `AT_SECURE` is set, as every Android app's is. With `4.1/openssl-android-default-cert-file.patch`, the Android ruby's openssl extension reads `SSL_CERT_FILE` and `SSL_CERT_DIR` itself, and has OpenSSL take the file and the folder they hold, so that they come first in an app, as on every other platform.
-
-- **Platforms:** `android`.
-- **When they're read:** each time OpenSSL asks for its default certificate file or folder, such as when an `OpenSSL::X509::Store` sets its default paths, and once when CRuby loads the extension, for `OpenSSL::X509::DEFAULT_CERT_FILE` and `OpenSSL::X509::DEFAULT_CERT_DIR`.
-- **Set and not empty:** OpenSSL takes the file or the folder at that path.
-- **Unset or empty:** OpenSSL takes its default file or folder, as `system-default-cert-paths.patch` makes it.
+| Patches | Code from | License |
+| - | - | - |
+| `openssl-bundled-cert-file-fallback`, `openssl-bundled-cert-file`, `openssl-windows-bundled-cert-file`, `system-default-cert-paths` | [jdx/ruby](https://github.com/jdx/ruby) | BSD-2-Clause |
+| `vm-dump-without-system` | [xord/cruby](https://github.com/xord/cruby) | MIT |

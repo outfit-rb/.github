@@ -1,141 +1,115 @@
-# How to install Outfit's rubies with mise
+# How to install a ruby with mise
 
-In this guide you install Ruby from Outfit's releases with [mise](https://mise.jdx.dev), on macOS and Linux, instead of compiling it or using another project's build.
+This guide shows you how to make one of Outfit's rubies the Ruby of a project, or of your computer, with [mise](https://mise.jdx.dev). mise downloads the ruby for your platform from the releases of [outfit-rb/builds](https://github.com/outfit-rb/builds), on macOS, Linux, and Windows.
 
-On Windows, mise's `ruby` installs [RubyInstaller](https://github.com/oneclick/rubyinstaller2)'s builds of Ruby, not Outfit's. [On Windows, without mise](#on-windows-without-mise) installs an Outfit ruby there with PowerShell.
+You need mise [installed and activated](https://mise.jdx.dev/getting-started.html), and a computer that [a ruby exists for](../reference/releases.md#platforms).
 
-## Pin a release
+> [!WARNING]
+> On a Mac with an Intel processor, mise installs the ruby for Apple silicon, which can't run there. Outfit has no ruby for those Macs.
 
-Each release of Outfit has rubies of one version of Ruby, and every release stays on GitHub with all its files. So name a release by its tag in the URL, and the version of Ruby its rubies are built from; the [release's page](https://github.com/outfit-rb/builds/releases) lists its files. In the project's `mise.toml`:
+## Install the newest ruby
 
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+1. In your project's `mise.toml`, add:
+
+   <!-- SPDX-SnippetBegin
+   SPDX-SnippetCopyrightText: 2026 setdef
+   SPDX-License-Identifier: MIT-0 -->
+   ```toml
+   [tools."github:outfit-rb/builds"]
+   version = "latest"
+   matching_regex = '(macos|linux|musl|windows)\.tar\.gz$'
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+   The regular expression leaves out the release's other files, such as the opt-in rubies and the sources. mise picks the ruby for each person's computer from the rest, so the same lines work for everyone on the project.
+
+   For every project on your computer, put the lines in `~/.config/mise/config.toml` instead.
+
+2. Install it, and check which Ruby you get:
+
+   <details>
+   <summary>macOS</summary>
+
+   ```console
+   % mise install
+   % ruby -v
+   ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
+   ```
+
+   </details>
+
+   <details>
+   <summary>Linux</summary>
+
+   ```console
+   $ mise install
+   $ ruby -v
+   ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
+   ```
+
+   </details>
+
+   <details>
+   <summary>Windows</summary>
+
+   ```console
+   > mise install
+   > ruby -v
+   ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
+   ```
+
+   </details>
+
+If `ruby -v` prints another Ruby, look for a `ruby` tool in your `mise.toml` or `~/.config/mise/config.toml`, and remove it.
+
+mise checks each download against the checksum GitHub lists for it, and checks GitHub's attestation that outfit-rb/builds built it.
+
+## Keep everyone on the same ruby
+
+`latest` is the newest release that is at least a day old, which is how long mise waits by default. To have every computer install the same release until you decide otherwise, make a lockfile, and commit it:
+
+```sh
+touch mise.lock
+mise lock
+```
+
+`mise.lock` then has the URL and SHA-256 of the ruby for each platform. To move to a newer release, run `mise upgrade`.
+
+Each release of outfit-rb/builds that mise installs is a ruby in a new folder, without the gems you installed into the last one. Install a project's gems from its `Gemfile`, with `bundle install`, after each move.
+
+## Use mise's `ruby` tool instead
+
+mise's built-in `ruby` tool installs rubies from [jdx/ruby](https://github.com/jdx/ruby), and can install Outfit's. Use it when something else reads the `ruby` line of your `mise.toml`, or when your project chooses its Ruby with a `.ruby-version` file. It installs Outfit's rubies on macOS and glibc Linux only, and you write the release into the URL:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
 ```toml
 [tools]
 ruby = "4.1.0-preview2"
 
 [settings.ruby]
 compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-{version}.{platform}_optin.tar.gz"
-```
-<!-- SPDX-SnippetEnd -->
-
-With `_optin` after `{platform}`, mise installs the opt-in ruby. A ruby you install with mise runs only on your computer, and nobody else receives it, so take the opt-in ruby unless you'll ship the default one; [About the two rubies and their licenses](../explanation/licenses-in-a-ruby.md) explains the difference.
-
-Then install it, and check which Ruby mise runs for the project:
-
-<details open>
-<summary><strong>macOS (Apple silicon)</strong></summary>
-
-```console
-% mise install
-% mise x -- ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
-```
-
-</details>
-
-<details>
-<summary><strong>Linux (x64)</strong></summary>
-
-```console
-$ mise install
-$ mise x -- ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
-```
-
-</details>
-
-mise fills in `{version}` from `[tools]`, and `{platform}` with your computer's word, such as `macos` or `x86_64_linux`, the [words in Outfit's file names](../reference/releases.md#platforms). With `compile = false`, mise stops with an error rather than compile Ruby when the release has no such file.
-
-To move to a newer Ruby, change the tag and the version together, to a newer release and the version of Ruby its rubies are built from. A pinned release never gets a fix, so move promptly when a newer release has one; [Keep the pin current](pin-and-check-a-ruby.md#keep-the-pin-current) says how to hear of one.
-
-## Or take the default ruby
-
-If you'll ship the default ruby, take it with mise too, so that you test your program or app with the ruby you ship: remove `_optin` from `precompiled_url`.
-
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```toml
-[settings.ruby]
-compile = false
 precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-{version}.{platform}.tar.gz"
 ```
 <!-- SPDX-SnippetEnd -->
 
-## Or follow the newest release
+Give `precompiled_url` a whole URL, as here. With only a repository, `outfit-rb/builds`, mise looks for a release tagged with Ruby's version and fails with `no precompiled ruby found`, because Outfit numbers its releases separately from Ruby's.
 
-To always take the newest release, put `latest` in place of `download/TAG`:
+mise doesn't check attestations of a ruby it downloads this way.
 
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+## Install an opt-in ruby
+
+[An opt-in ruby](../explanation/licenses-in-a-ruby.md#two-rubies-for-each-platform) differs from the default one on glibc Linux only. To install it, name it in the regular expression:
+
+<!-- SPDX-SnippetBegin
+SPDX-SnippetCopyrightText: 2026 setdef
+SPDX-License-Identifier: MIT-0 -->
 ```toml
-[settings.ruby]
-compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/latest/download/ruby-{version}.{platform}_optin.tar.gz"
+[tools."github:outfit-rb/builds"]
+version = "latest"
+matching_regex = 'linux_optin\.tar\.gz$'
 ```
 <!-- SPDX-SnippetEnd -->
 
-> [!WARNING]
-> The newest release has rubies only of the newest release of Ruby. Once a release has rubies of a newer version, such as 4.1.1 after 4.1.0, or 4.2.0 after 4.1.5, the newest release no longer has a ruby of the version in your `[tools]`, and `mise install` fails on any computer that doesn't have it yet, until you change the version. Pin a release wherever that would break a build, such as in CI.
-
-## On musl Linux
-
-mise doesn't detect a musl system's word. Name its two parts in `[settings.ruby]`, so that `{platform}` is `x86_64_linux_musl` or `arm64_linux_musl`:
-
-<!-- SPDX-SnippetBegin -->
-<!-- SPDX-License-Identifier: MIT-0 -->
-<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
-```toml
-precompiled_arch = "x86_64"
-precompiled_os = "linux_musl"
-```
-<!-- SPDX-SnippetEnd -->
-
-## Check the download
-
-mise doesn't check an attestation for a download from a URL template. To have it check each download, give each Ruby entry in `mise.lock` a `checksum`. [How to pin and check a ruby](pin-and-check-a-ruby.md) has where to find each file's SHA-256.
-
-## On Windows, without mise
-
-On an x64 Windows PC, download the ruby from a release, check it, unpack it, and put its `bin` folder on your `PATH`, in PowerShell. Name the release by its tag and the version of Ruby its rubies are built from, as in [Pin a release](#pin-a-release). Type `curl.exe`, not `curl`, which in Windows PowerShell is another command:
-
-```console
-PS> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz
-```
-
-Check the file against the SHA-256 that the [release's page](https://github.com/outfit-rb/builds/releases) shows beside it, putting the digits in place of `SHA256`:
-
-```console
-PS> (Get-FileHash ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz).Hash -eq "SHA256"
-True
-```
-
-When it prints `False`, don't unpack the file: it isn't the one the release published. [How to pin and check a ruby](pin-and-check-a-ruby.md#check-the-download) has more.
-
-`tar` makes one folder, `ruby-x86_64_windows_optin`. Move it to where the ruby will stay, as `outfit-ruby` in your home folder; the ruby runs from any folder it is moved to:
-
-```console
-PS> tar -xzf ruby-4.1.0-preview2.x86_64_windows_optin.tar.gz
-PS> Move-Item ruby-x86_64_windows_optin $HOME\outfit-ruby
-```
-
-Put the folder's `bin` at the front of your account's `PATH`:
-
-```console
-PS> [Environment]::SetEnvironmentVariable("Path", "$HOME\outfit-ruby\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
-```
-
-Each PowerShell window you open afterward has the change. In a new window, check which ruby runs:
-
-```console
-PS> ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
-```
-
-As with mise, take the opt-in ruby unless you'll ship the default one: for the default ruby, remove `_optin` from the file's name and from the folder `tar` makes. For a ruby of Ruby's master, take it from [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev/releases) instead: [How to run your code on Ruby's master](run-on-rubys-master.md#download-a-ruby-of-rubys-master) has the tag and file name to use in the URL.
-
-To move to a newer release, delete `$HOME\outfit-ruby` with `Remove-Item -Recurse`, and repeat the steps up to the move. `PATH` already has the folder.
+Run `mise install --force` when you change the regular expression of a release you already installed, since mise otherwise sees that release and does nothing.

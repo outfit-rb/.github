@@ -1,33 +1,47 @@
-# About Outfit's changes to Ruby's source
+# Changes to Ruby's source
 
-On most computers, you can build CRuby from Ruby's source as Ruby's maintainers publish it, and run it. On iOS, on Android, and on Windows with MSYS2's toolchains, you can't: a configure check refuses the target, the system ends the process at a library call it forbids, or CRuby loses the characters of a path that the console's code page can't hold. Most patches here hold the change for one such problem, and each patch's header says what goes wrong without it.
+Outfit builds CRuby from the source that Ruby's maintainers publish, and on every platform it first changes a few lines. This page is about why it changes any, how it decides which, and what kinds of change there are. [Patches](../reference/patches.md) lists every one.
 
-A ruby for macOS or Linux builds and runs from Ruby's source as published, and takes patches for other reasons: the CA certificates that its OpenSSL trusts, and on Linux, how CRuby finds its prefix, which [About rubies that run from any folder](rubies-that-run-from-any-folder.md#crubys-prefix-comes-from-the-path-of-its-library) describes.
+## Why change anything
 
-## The fewest changes possible
+Ruby's maintainers write for the places where Ruby usually runs: a server or a developer's computer, with Ruby compiled for the folder it is in. Outfit's rubies go elsewhere. They run from any folder, on phones, inside other programs, and on Windows computers whose owners have never seen a console. In those places, some of Ruby doesn't compile, and some of it compiles and does the wrong thing.
 
-Every change to Ruby's source is one more thing that can stop matching when Ruby's maintainers change that source. So each patch is as small a change as possible, and where CRuby's code already does the same thing elsewhere, the change follows that code: `dir-iftodt.patch` holds a definition of `IFTODT` like glibc's, and with `umask-permission-bits.patch`, CRuby keeps the permission bits of a mask that Linux keeps. Where a patch is a change to how CRuby behaves, the patched ruby behaves as CRuby does on other systems.
+A change has a cost. It is one more thing that can break when Ruby's source moves, and one more way in which your ruby isn't the Ruby that others test. So Outfit changes as little as it can, and prefers any way that leaves Ruby's source alone. Where a program that embeds Ruby can do something itself, such as set a locale or a home folder, no patch does it. Where an option of `configure` is enough, no patch replaces it. A patch is for what is left. When a release of Ruby makes one unnecessary, Outfit drops it.
 
-## For anyone who builds a ruby
+Each patch is also written so that anyone who builds Ruby for that platform could use it, whether or not they use anything else of Outfit's. That is why the patches are files in a repository of their own, and not steps in Outfit's build.
 
-The patches are plain diffs, each with its reason and its sources, under MIT-0, so anyone building a ruby on one of these platforms can read one, check its reasoning, and take it, without Outfit's build code and without owing anything. With a few of them, CRuby takes a value from the program that embeds it, such as where its library is on a phone, or which CA certificates its OpenSSL trusts, because only that program has the value. The patch for the CA certificates is in every platform's series, macOS and Linux included, since programs embed a ruby on each of them.
+## Four kinds of change
 
-## A folder for each line of Ruby
+### Ruby doesn't compile there
 
-Each minor version of Ruby, such as 4.1, is a separate line, so the patches for each line are in a separate folder, each proven against the release in its `source.yml`. The folder of the line that Ruby's master is of is proven against Ruby's source at a commit of master as well, which its `master.yml` holds, since Outfit builds its rubies of master with that line's patches before Ruby releases the line. A patch stays the same text for every release of its line until Ruby's maintainers move the lines in its diff.
+iOS has no `system()` function, and an iPhone won't let an app start a process, so the parts of Ruby that do either have to compile without them. musl's headers leave out two types that one file of Ruby's uses. Android's build tools want the shared library named without a version. Most of these patches change a line or two.
 
-## Changes to OpenSSL's source and to openssl.rb
+### Ruby can't find its files
 
-Each ruby's openssl extension has OpenSSL linked into it, built from OpenSSL's source, and OpenSSL looks for the CA certificates it trusts at paths written into it when it was built, which are neither where a ruby that has moved keeps its certificates nor where every computer keeps its own. So Outfit changes OpenSSL's source as well, and keeps those changes as patches in the same repository, in `openssl/`. OpenSSL's maintainers release its versions apart from Ruby's lines, so its patches are in a folder for each line of OpenSSL, such as `openssl/3.5`, with a `source.yml` of that line's.
+A Ruby in a folder works out where its files are from the location of its shared library. A phone breaks that link, because the system keeps an app's libraries apart from its other files. No option can put it back, since only the app knows where it put them. So the patches add variables that the app sets before Ruby starts.
 
-Every ruby trusts, by default, the file or folder in `SSL_CERT_FILE` or `SSL_CERT_DIR`, or else the computer's CA certificate file, as the computer's programs do, or else the certificates the ruby carries. Two patches carry that order on each platform:
+Windows has the same problem in another form. Ruby reads its command line in UTF-8, then converts the script's name to the encoding of its locale. That is the code page of the console, or, for a program with no console, the system's ANSI code page. A code page can hold only some of the world's characters. Ruby put a `?` in place of each one it couldn't, and then looked for a script by that name. So a program in a folder named for a person called Zoë or 京子 could fail to start on one computer and not on another. The patches keep the name in UTF-8 when the code page can't hold it.
 
-- **A patch to OpenSSL** has it look for the computer's file where computers keep one. The iOS and Windows rubies don't take it. An app on an iPhone can't read the computer's files, and an app in the iOS Simulator reads the Mac's, so an iOS ruby that looked for them would trust in the Simulator what no iPhone trusts. Windows keeps its CA certificates in its certificate store, not in a file.
-- **A patch to `openssl.rb`**, which is Ruby's source, sets `SSL_CERT_FILE` to the ruby's file before the extension loads, when neither variable is set and the computer has no CA certificate file, or on iOS and Windows whatever the computer has. The ruby's file reaches OpenSSL through the variable OpenSSL already reads, so no platform needs its OpenSSL to read another, and a file that a program names in `SSL_CERT_FILE` after `require "openssl"` still comes first.
-- **Android** adds a patch to the extension itself, because OpenSSL ignores every environment variable in a process whose `AT_SECURE` is set, as every Android app's is.
+### OpenSSL can't find its certificates
 
-[Where a patched ruby's OpenSSL finds CA certificates](../reference/patches.md#where-a-patched-rubys-openssl-finds-ca-certificates) and [What the Android ruby's openssl extension reads](../reference/patches.md#what-the-android-rubys-openssl-extension-reads) give the paths and variables each patch uses.
+This is the one change that every platform has. Two of the usual assumptions fail at once: that OpenSSL will be used where it was compiled, and that its certificates are in the folder it was told then. [Rubies that run from any folder](rubies-that-run-from-any-folder.md#what-lets-a-ruby-move) tells that story. The code that looks for the computer's certificates comes from [jdx/ruby](https://github.com/jdx/ruby), whose rubies move too.
 
-## Until a release of Ruby makes it unnecessary
+One more patch is for programs that embed Ruby. Such a program could already name its certificates in the environment, in `SSL_CERT_FILE`. But then Ruby code finds the variable in `ENV`, and every program that Ruby starts inherits it. The patch adds a C variable that does the same job and stays inside the program.
 
-Outfit's maintainer drops a patch once a release of Ruby makes it unnecessary: when Ruby's maintainers fix the problem themselves, or CRuby stops doing what the patch is a workaround for. A new line of Ruby's folder holds only the patches still needed for that line.
+### Ruby runs, and the platform disagrees
+
+Android ends a process that does certain things Linux only refuses, such as asking to become another user, or opening one folder's descriptor twice. Ruby does those things, and expects an error it can turn into an exception. The patches give Ruby the error, so that your code sees what it would see on Linux.
+
+These changes are the easiest to doubt, since Ruby works for most programs without them. The test Outfit uses is [ruby/spec](https://github.com/ruby/spec), the description of how Ruby behaves. If Ruby's own builds pass an example and a phone's ruby doesn't, and the phone could, something is wrong with the ruby.
+
+## Why patches, and not a fork
+
+Outfit could keep a changed copy of Ruby's repository, as a fork. You would then see the result of the changes and have to work out what they were. A patch file is the change, with its reason written at the top.
+
+Patches are also strict. `git apply` refuses a patch if any line around the change is different from what it expects, so when Ruby's maintainers rewrite something that a patch depends on, the build stops until a person looks. That happens more often than with a looser tool, and it is the point: a change that lands in the wrong place without a word is worse than one that doesn't land.
+
+Outfit tries the patches on the newest commit of Ruby's master each day, and builds [a ruby of it](../how-to/run-on-rubys-master.md). So the trouble shows up a day after the change that caused it, and not on the day of a release.
+
+## What this means for your program
+
+For most programs, nothing. Ruby's language is the same, and so are its methods, except that the iOS ruby lacks those that start a process. If you suspect that a patch causes something you see, build Ruby from its source without them and compare. Each patch says at the top what it changes and why.
