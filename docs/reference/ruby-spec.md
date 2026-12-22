@@ -1,14 +1,15 @@
 # Examples of ruby/spec
 
-[ruby/spec](https://github.com/ruby/spec) describes how Ruby behaves, in thousands of examples that a program named MSpec checks a Ruby against. This page has the examples that each platform's ruby may fail or skip, with the reason for each. An example that skips itself neither passes nor fails.
+[ruby/spec](https://github.com/ruby/spec) describes how Ruby behaves, in thousands of examples that a program named MSpec checks a Ruby against. This page has the examples that each platform's ruby may fail or skip, with the reason for each.
 
-Outfit runs the examples that come with the source of each ruby's version of Ruby, and doesn't release a ruby that fails one that isn't here. The lists are the same for a platform's default ruby and its opt-in ruby, and for both processors that a system has rubies for.
+Outfit runs the examples that come with the source of each ruby's version of Ruby, and doesn't release a ruby that fails one that isn't here, but for [one kind on iOS](#ios). The lists are the same for a platform's default ruby and its opt-in ruby, and for both processors that a system has rubies for.
 
 ## How to read a list
 
 A list is in groups. Each group begins with what its examples have in common, and with links to the evidence. Then it has each example's name, and what that example does.
 
 - **The name** begins with the folder of ruby/spec that the example is in. `core: Dir.scan handles character devices` is in `core`.
+- **"Skips itself"** in what an example does means that ruby/spec doesn't check the ruby with it there. The example neither passes nor fails, so it isn't a sign that the ruby behaves differently.
 - **"Only on some computers or in some runs"** marks a group whose examples pass in other places or at other times.
 
 ruby/spec doesn't run an example on a platform where it says that the example can't apply, such as those of `fork` on iOS. Those examples aren't in the lists.
@@ -180,7 +181,7 @@ Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/s
 
 ## iOS
 
-Most of these examples start another program, which an app on an iPhone or iPad can't do. [On iOS](rubies.md#on-ios) has what Ruby's methods for that do instead.
+Most of these examples start another program, which an app on an iPhone or iPad can't do. [On iOS](rubies.md#on-ios) has what Ruby's methods for that do instead. When a new version of Ruby comes with more such examples, Outfit releases its ruby before the list has them.
 
 <!-- ruby-spec-examples: ios -->
 

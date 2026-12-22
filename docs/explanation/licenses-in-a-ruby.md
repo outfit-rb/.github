@@ -21,9 +21,9 @@ Some developers will do that work for what they get in return, and others won't.
 
 The difference is meant to be one of degree. Every program and gem that runs on one runs on the other, and the opt-in ruby may only be faster or more thorough.
 
-What the opt-in ruby brings on nearly every platform, phones included, is [GMP](https://gmplib.org/), a library for arithmetic on large numbers. Its license is a choice of the LGPL 3 or the GPL 2. Ruby has its own code for that arithmetic, and the two get the same answers, but GMP gets there sooner when an Integer has hundreds of digits or more. On an x86-64 Linux computer, it multiplied two Integers of 1,000 digits in a third of the time, and two of 100,000 digits in a sixth. A program that never works with numbers of that size gains nothing from it.
+What the opt-in ruby brings on nearly every platform, phones included, is [GMP](https://gmplib.org/), a library for arithmetic on large numbers. Its license is a choice of the LGPL 3 or the GPL 2, or a later version of either. Ruby has its own code for that arithmetic, and the two get the same answers, but GMP gets there sooner when an Integer has hundreds of digits or more. On an x86-64 Linux computer, it multiplied two Integers of 1,000 digits in a third of the time, and two of 100,000 digits in a sixth. A program that never works with numbers of that size gains nothing from it.
 
-The exception is Windows on ARM64: the compiler there sometimes crashes while it builds GMP's tests, and Outfit would rather leave GMP out than ship a copy it couldn't test. So that platform's opt-in ruby has the same files as its default one.
+The exception is Windows on ARM64: the compiler there sometimes crashes while it builds GMP's tests, and Outfit would rather leave GMP out than distribute a copy it couldn't test. So that platform's opt-in ruby has the same files as its default one.
 
 On glibc Linux, the opt-in ruby also has [libxcrypt](https://github.com/besser82/libxcrypt), under the LGPL 2.1. With it, `String#crypt` can make and check the modern password hashes that Linux systems use, where the default ruby has only the traditional kind. The opt-in ruby for ARM64 Linux with glibc also runs on older systems, [for a reason that is itself a license](rubies-that-run-from-any-folder.md#what-a-ruby-still-needs-from-a-computer).
 

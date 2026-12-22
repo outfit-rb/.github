@@ -7,7 +7,7 @@ Outfit publishes its rubies as files of GitHub releases, in two repositories.
 | [outfit-rb/builds](https://github.com/outfit-rb/builds/releases) | Ruby's newest release, previews included | when anything a ruby is built from changes |
 | [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev/releases) | a commit of Ruby's master | each day, and when the patches or the build change |
 
-A release of outfit-rb/builds has the rubies of every platform. A release of outfit-rb/builds-dev leaves out each platform whose ruby didn't build that day, or failed [an example of ruby/spec](ruby-spec.md) that its platform's ruby has to pass, and an [issue](https://github.com/outfit-rb/builds-dev/issues) there says what failed.
+A release of outfit-rb/builds has the rubies of every platform. A release of outfit-rb/builds-dev leaves out each platform whose ruby didn't build that day, or failed an example of ruby/spec that isn't [on its platform's list](ruby-spec.md), and an [issue](https://github.com/outfit-rb/builds-dev/issues) there says what failed.
 
 Every ruby is [patched](patches.md). No published file is ever changed: a fix is a new release.
 

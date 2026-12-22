@@ -34,7 +34,7 @@ The Windows rubies also have DLLs that gems compiled with MSYS2 load: `libz-1.dl
 | [CA certificates](#ca-certificates) | come from the computer, or else from the ruby |
 | [`String#crypt`](#stringcrypt) | reads traditional DES salts only, except on musl and in the opt-in rubies for glibc Linux |
 
-[Examples of ruby/spec](ruby-spec.md) lists where a ruby may not behave as Ruby's specs describe.
+[Examples of ruby/spec](ruby-spec.md) lists the examples of Ruby's specs that a ruby may fail or skip, and why.
 
 ## On iOS
 
@@ -58,6 +58,7 @@ An app on an iPhone can't start or replace a process, and neither can this ruby:
 | `fork`, `Process.daemon` | raise `NotImplementedError`; `Process.respond_to?(:fork)` is `false` |
 | `Process.spawn` | raises `Errno::EPERM` |
 | `system` | returns `nil` |
+| backticks, `IO.popen` | give an empty output, and `$?` has the exit status 127 |
 | `require "pty"` | raises `LoadError`; `require "expect"` works |
 
 [Examples of ruby/spec](ruby-spec.md#ios) has every example that the iOS ruby may fail or skip.
@@ -93,7 +94,7 @@ Ruby calls [GMP](https://gmplib.org/) to multiply and divide Integers of some hu
 
 [libxcrypt](https://github.com/besser82/libxcrypt) gives [`String#crypt`](#stringcrypt) more hash formats.
 
-Ruby's library needs these libraries, so a ruby doesn't start without them. On iOS, an app that lacks the framework `OutfittedRubyGMP` ends as it starts.
+Ruby's library needs the libraries in the table, so an opt-in ruby doesn't start without them. On iOS, an app that lacks the framework `OutfittedRubyGMP` ends as it starts.
 
 The opt-in ruby for ARM64 Linux with glibc also [runs with an older glibc](releases.md#platforms) than the default one.
 
