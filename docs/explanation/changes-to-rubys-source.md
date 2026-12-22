@@ -32,7 +32,7 @@ One more patch is for programs that embed Ruby. Such a program could already nam
 
 Android ends a process that does certain things Linux only refuses, such as asking to become another user, or opening one folder's descriptor twice. Ruby does those things, and expects an error it can turn into an exception. The patches give Ruby the error, so that your code sees what it would see on Linux.
 
-These changes are the easiest to doubt, since Ruby works for most programs without them. The test Outfit uses is [ruby/spec](https://github.com/ruby/spec), the description of how Ruby behaves. If Ruby's own builds pass an example and a phone's ruby doesn't, and the phone could, something is wrong with the ruby.
+These changes are the easiest to doubt, since Ruby works for most programs without them. The test Outfit uses is [ruby/spec](https://github.com/ruby/spec), the description of how Ruby behaves. If Ruby's own builds pass an example and a phone's ruby doesn't, and the phone could, something is wrong with the ruby. Each example that a ruby may fail is on [a list, with its reason](../reference/ruby-spec.md).
 
 ## Why patches, and not a fork
 
@@ -44,4 +44,4 @@ Outfit tries the patches on the newest commit of Ruby's master each day, and bui
 
 ## What this means for your program
 
-For most programs, nothing. Ruby's language is the same, and so are its methods, except that the iOS ruby lacks those that start a process. If you suspect that a patch causes something you see, build Ruby from its source without them and compare. Each patch says at the top what it changes and why.
+For most programs, nothing. Ruby's language is the same, and so are its methods, except that [on iOS those that start a process fail](../reference/rubies.md#on-ios). If you suspect that a patch causes something you see, build Ruby from its source without them and compare. Each patch says at the top what it changes and why.
