@@ -54,8 +54,8 @@ Now download a ruby, and the list of checksums of the files in its release. Then
 <summary>macOS</summary>
 
 ```console
-% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.macos.tar.gz
-% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.10/ruby-4.1.0-preview2.macos.tar.gz
+% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.10/SHA256SUMS
 % sha256sum -c --ignore-missing SHA256SUMS
 ruby-4.1.0-preview2.macos.tar.gz: OK
 ```
@@ -76,8 +76,8 @@ ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
 <summary>Linux</summary>
 
 ```console
-$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.x86_64_linux.tar.gz
-$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.10/ruby-4.1.0-preview2.x86_64_linux.tar.gz
+$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.3.10/SHA256SUMS
 $ sha256sum -c --ignore-missing SHA256SUMS
 ruby-4.1.0-preview2.x86_64_linux.tar.gz: OK
 ```
@@ -98,8 +98,8 @@ ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
 <summary>Windows</summary>
 
 ```console
-> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/ruby-4.1.0-preview2.x86_64_windows.tar.gz
-> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.9/SHA256SUMS
+> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.10/ruby-4.1.0-preview2.x86_64_windows.tar.gz
+> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.3.10/SHA256SUMS
 > $sum = (Get-FileHash ruby-4.1.0-preview2.x86_64_windows.tar.gz).Hash
 > (Select-String $sum SHA256SUMS).Line.Split()[-1]
 ruby-4.1.0-preview2.x86_64_windows.tar.gz
