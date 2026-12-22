@@ -21,6 +21,8 @@ Run these in the project's folder.
    ```
    <!-- SPDX-SnippetEnd -->
 
+   If you want [the opt-in ruby](../reference/rubies.md#opt-in-rubies), its file and folder have `android_optin` in their names in place of `android`. Rename the folder to `ruby-android`, and the other steps are the same.
+
 2. Put its native libraries, which are in `OutfittedRuby.aar`, among your app's:
 
    <!-- SPDX-SnippetBegin
@@ -85,6 +87,9 @@ packaging { jniLibs { useLegacyPackaging = true } }
 externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
 ```
 <!-- SPDX-SnippetEnd -->
+
+> [!WARNING]
+> Don't set `minSdk` below 34. Gradle builds such an app without an error, and the app can't load Ruby on Android 13 or earlier.
 
 With `useLegacyPackaging`, Android unpacks the native libraries into a folder when it installs the app. Ruby needs them as files, because it opens each extension by its path.
 

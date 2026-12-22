@@ -7,7 +7,7 @@ Outfit publishes its rubies as files of GitHub releases, in two repositories.
 | [outfit-rb/builds](https://github.com/outfit-rb/builds/releases) | Ruby's newest release, previews included | when anything a ruby is built from changes |
 | [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev/releases) | a commit of Ruby's master | each day, and when the patches or the build change |
 
-A release of outfit-rb/builds has the rubies of every platform. A release of outfit-rb/builds-dev leaves out each platform whose ruby didn't build or didn't pass Ruby's specs that day, and an [issue](https://github.com/outfit-rb/builds-dev/issues) there says what failed.
+A release of outfit-rb/builds has the rubies of every platform. A release of outfit-rb/builds-dev leaves out each platform whose ruby didn't build that day, or failed [an example of ruby/spec](ruby-spec.md) that its platform's ruby has to pass, and an [issue](https://github.com/outfit-rb/builds-dev/issues) there says what failed.
 
 Every ruby is [patched](patches.md). No published file is ever changed: a fix is a new release.
 
@@ -41,7 +41,7 @@ Each platform has two rubies: the default ruby, and an opt-in ruby, whose files 
 | `ruby-4.1.0-preview2.macos.notices.txt` | its `notices/NOTICES.txt`: each component, with its license and the license's text |
 | `ruby-4.1.0-preview2.macos.spdx.json` | its `notices/sbom.spdx.json`: a software bill of materials in SPDX 2.3 |
 
-A ruby with code whose license requires its source has a fourth file, such as `ruby-4.1.0-preview2.x86_64_windows.sources.tar.gz`, with the same files as the ruby's `notices/sources`. The Windows rubies and the opt-in rubies for glibc Linux have one.
+A ruby with code whose license requires its source has a fourth file, such as `ruby-4.1.0-preview2.x86_64_windows.sources.tar.gz`, with the same files as the ruby's `notices/sources`. The Windows rubies have one, and so does every opt-in ruby.
 
 The folder in an archive is named for the platform alone, `ruby-WORD` or `ruby-WORD_optin`, whatever the version.
 

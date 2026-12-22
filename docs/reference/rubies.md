@@ -28,11 +28,13 @@ The Windows rubies also have DLLs that gems compiled with MSYS2 load: `libz-1.dl
 
 | | A ruby of Outfit's |
 | - | - |
-| `Integer` arithmetic on large numbers | uses Ruby's code, without GMP, so `Integer::GMP_VERSION` is undefined |
+| `Integer` arithmetic on large numbers | uses Ruby's code, without GMP, so `Integer::GMP_VERSION` is undefined, except in [the opt-in rubies](#opt-in-rubies) that have GMP |
 | `ri` | can't show Ruby's documentation, which is left out; RubyGems adds that of the gems you install |
 | Installed gems | go in the ruby's folder, unless `GEM_HOME` or an option says otherwise |
 | [CA certificates](#ca-certificates) | come from the computer, or else from the ruby |
 | [`String#crypt`](#stringcrypt) | reads traditional DES salts only, except on musl and in the opt-in rubies for glibc Linux |
+
+[Examples of ruby/spec](ruby-spec.md) lists where a ruby may not behave as Ruby's specs describe.
 
 ## On iOS
 
@@ -47,7 +49,7 @@ The archive has `OutfittedRuby.xcframework`, with a slice for devices, `ios-arm6
 | `outfit.links` | a line for each dynamic library: the name of the framework it becomes in an app, a tab, and its path in the slice |
 | `privacy/` | the privacy manifests that go in those frameworks, as `NAME.xcprivacy` |
 
-The first line of `outfit.links` is for Ruby's library, which Ruby expects at `lib/libruby.dylib`.
+The first line of `outfit.links` is for Ruby's library, which Ruby expects at `lib/libruby.dylib`. In [the opt-in ruby](#opt-in-rubies), the second is for GMP, and the other lines in both rubies are for Ruby's extensions.
 
 An app on an iPhone can't start or replace a process, and neither can this ruby:
 
@@ -56,7 +58,9 @@ An app on an iPhone can't start or replace a process, and neither can this ruby:
 | `fork`, `Process.daemon` | raise `NotImplementedError`; `Process.respond_to?(:fork)` is `false` |
 | `Process.spawn` | raises `Errno::EPERM` |
 | `system` | returns `nil` |
-| `require "pty"`, `require "expect"` | raise `LoadError` |
+| `require "pty"` | raises `LoadError`; `require "expect"` works |
+
+[Examples of ruby/spec](ruby-spec.md#ios) has every example that the iOS ruby may fail or skip.
 
 ## On Android
 
@@ -67,9 +71,33 @@ An app on an iPhone can't start or replace a process, and neither can this ruby:
 | `libexec/cert.pem` | CA certificates |
 | `include/` | Ruby's headers |
 | `bin/` | the commands of Ruby's gems |
-| `outfit.links` | a line for each native library: its ABI, a tab, its name in the AAR, a tab, and the path where Ruby looks for it |
+| `outfit.links` | a line for `libruby.so` and one for each extension, for each ABI: the ABI, a tab, the file's name in the AAR, a tab, and the path where Ruby looks for it |
 
 Every native library is aligned for 16 KB pages.
+
+## Opt-in rubies
+
+Each platform's opt-in ruby has what its default ruby has, and most have more libraries, each in a file of its own:
+
+| Opt-in ruby | GMP | libxcrypt |
+| - | - | - |
+| macOS | `lib/libgmp.10.dylib` | |
+| glibc Linux | `lib/libgmp.so.10` | `lib/libcrypt.so.2` |
+| musl Linux | `lib/libgmp.so.10` | |
+| Windows on x86-64 | `bin\libgmp-10.dll` | |
+| Windows on ARM64 | | |
+| iOS | `lib/libgmp.dylib` in each slice, which `outfit.links` lists as the framework `OutfittedRubyGMP` | |
+| Android | `libgmp.so` in the AAR, for each ABI | |
+
+Ruby calls [GMP](https://gmplib.org/) to multiply and divide Integers of some hundreds of digits or more, and to convert them to and from strings. The results are the same as without it. `Integer::GMP_VERSION` is GMP's version, such as `"GMP 6.3.0"`.
+
+[libxcrypt](https://github.com/besser82/libxcrypt) gives [`String#crypt`](#stringcrypt) more hash formats.
+
+Ruby's library needs these libraries, so a ruby doesn't start without them. On iOS, an app that lacks the framework `OutfittedRubyGMP` ends as it starts.
+
+The opt-in ruby for ARM64 Linux with glibc also [runs with an older glibc](releases.md#platforms) than the default one.
+
+The source of each library, with how to build and replace it, is in the ruby's `notices/sources`. [Two rubies for each platform](../explanation/licenses-in-a-ruby.md#two-rubies-for-each-platform) says why the default rubies lack them.
 
 ## JITs
 

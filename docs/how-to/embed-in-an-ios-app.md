@@ -2,7 +2,7 @@
 
 This guide shows you how to put Outfit's iOS ruby in an app for iPhone and iPad, and run a Ruby script in it. It works in an existing Xcode project, in Swift or Objective-C. You need a Mac with Apple silicon and Xcode, and a deployment target of iOS 15 or later.
 
-An iOS app can load compiled code only from frameworks in its bundle. So Ruby's library is a framework that you add to your target, and a build phase makes a framework of each of Ruby's extensions.
+An iOS app can load compiled code only from frameworks in its bundle. So Ruby's library is a framework that you add to your target, and a build phase makes a framework of each of the ruby's other libraries, most of which are Ruby's extensions.
 
 ## Add the ruby to the project
 
@@ -15,6 +15,8 @@ An iOS app can load compiled code only from frameworks in its bundle. So Ruby's 
    ruby-4.1.0-preview2.ios.tar.gz: OK
    % tar -xzf ruby-4.1.0-preview2.ios.tar.gz
    ```
+
+   If you want [the opt-in ruby](../reference/rubies.md#opt-in-rubies), its file and folder have `ios_optin` in their names in place of `ios`. The other steps are the same.
 
 2. Move `ruby-ios/OutfittedRuby.xcframework` into your project's folder, beside its `.xcodeproj`, and drag it into the project in Xcode.
 3. In your target's **General** settings, under **Frameworks, Libraries, and Embedded Content**, set `OutfittedRuby.xcframework` to **Embed & Sign**.
@@ -60,7 +62,7 @@ frameworks="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH"
 # Ruby's library, its CA certificates, and your code.
 rsync -a --delete "$slice/lib" "$slice/libexec" "$PROJECT_DIR/program" "$app/"
 
-# Each extension becomes a framework, with a link where Ruby looks for it.
+# Each other library becomes a framework, with a link where Ruby looks for it.
 while IFS="$(printf '\t')" read -r name path; do
   framework="$frameworks/$name.framework"
   if [ "$name" != OutfittedRuby ]; then
@@ -96,7 +98,10 @@ done < "$slice/outfit.links"
 ```
 <!-- SPDX-SnippetEnd -->
 
-Each line of `outfit.links` has the name of a framework and the path where Ruby looks for the extension. The script moves the extension into the framework, signs it with your app's identity, and leaves a link at the path.
+Each line of `outfit.links` has the name of a framework and the path where Ruby looks for the library. The script moves the library into the framework, signs it with your app's identity, and leaves a link at the path.
+
+> [!WARNING]
+> If you change the script, have it still make a framework for every line. An app without an extension's framework fails when it requires that extension. In the opt-in ruby, one line is for GMP, which Ruby's library needs: an app without `OutfittedRubyGMP.framework` ends as it starts.
 
 ## Start Ruby
 

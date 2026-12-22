@@ -100,7 +100,7 @@ mise doesn't check attestations of a ruby it downloads this way.
 
 ## Install an opt-in ruby
 
-[An opt-in ruby](../explanation/licenses-in-a-ruby.md#two-rubies-for-each-platform) differs from the default one on glibc Linux only. To install it, name it in the regular expression:
+[An opt-in ruby](../reference/rubies.md#opt-in-rubies) has faster arithmetic on large Integers, except on ARM64 Windows, and on glibc Linux more formats for `String#crypt`. The licenses of that code [require more of you](../explanation/licenses-in-a-ruby.md#two-rubies-for-each-platform) if you distribute the ruby. To install it, ask for it in the regular expression:
 
 <!-- SPDX-SnippetBegin
 SPDX-SnippetCopyrightText: 2026 setdef
@@ -108,7 +108,7 @@ SPDX-License-Identifier: MIT-0 -->
 ```toml
 [tools."github:outfit-rb/builds"]
 version = "latest"
-matching_regex = 'linux_optin\.tar\.gz$'
+matching_regex = '(macos|linux|musl|windows)_optin\.tar\.gz$'
 ```
 <!-- SPDX-SnippetEnd -->
 
