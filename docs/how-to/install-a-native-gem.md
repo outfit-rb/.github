@@ -1,6 +1,6 @@
 # How to install a gem with a native extension
 
-This guide shows you how to install a gem that has code in C, C++, or Rust into one of Outfit's rubies, on macOS, Linux, or Windows. Some such gems are published compiled. RubyGems compiles the others on your computer, which needs a compiler there.
+This guide shows you how to install a gem that has code in C, C++, or Rust into one of Outfit's rubies, on macOS, Linux, or Windows. Some such gems are published compiled. RubyGems compiles the others on your computer, which needs a compiler there. On Windows, a Rust gem that uses the library `magnus` 0.9.4 [compiles only with an older ruby](#install-a-gem-that-uses-magnus-on-windows).
 
 In these commands, `gem` is the one in the ruby's `bin` folder. Put that folder first on your `PATH`, whatever you compile: some build tools, among them the one that most Rust gems use, look for `ruby` there. If you [installed the ruby with mise](install-with-mise.md), mise has done it.
 
@@ -139,7 +139,7 @@ For all the gems of a project's `Gemfile`:
 > bundle pristine
 ```
 
-`bundle install` isn't enough, since it skips a gem that is already installed.
+`bundle install` isn't enough, since it skips a gem that is already installed. A gem that uses the Rust library `magnus` 0.9.4 [doesn't compile](#install-a-gem-that-uses-magnus-on-windows) with a ruby of 0.5.0 or later.
 
 ## Install a gem written in Rust
 
@@ -212,15 +212,33 @@ $ gem install commonmarker
    > $env:RUSTUP_TOOLCHAIN = "stable-x86_64-pc-windows-gnu"
    ```
 
-4. Install the gem:
-
-   ```console
-   > gem install commonmarker
-   ```
+4. If the gem uses the Rust library `magnus`, as `commonmarker` does, go on to [Install a gem that uses magnus on Windows](#install-a-gem-that-uses-magnus-on-windows). Install any other with `gem install`.
 
 </details>
 
 If the build stops at `Unable to find libclang`, libclang isn't installed, or `LIBCLANG_PATH` doesn't lead to its folder. If it stops at `ruby not found`, the ruby's `bin` folder isn't on your `PATH`.
+
+## Install a gem that uses magnus on Windows
+
+`magnus` is a Rust library for calling Ruby. A gem uses it if `magnus` is among the dependencies in the gem's `Cargo.toml`, and the gem's `Cargo.lock` has the version.
+
+`magnus` 0.9.4 passes lengths to Ruby as a `long`. A `long` is 4 bytes on Windows, and [Ruby's lengths are 8](../reference/rubies.md#string-and-array-lengths-on-windows) in the rubies of outfit-rb/builds 0.5.0 and later. With the x86-64 one, the build stops at type errors in `magnus`'s files.
+
+Wait for a release of the gem with a `magnus` that passes 8-byte lengths, or compile the gem with an older ruby, whose lengths are 4 bytes. `commonmarker` 3.0.1 compiles with the x86-64 ruby of outfit-rb/builds 0.3.2:
+
+1. From [release 0.3.2](https://github.com/outfit-rb/builds/releases/tag/v0.3.2), download the file whose name ends in `.x86_64_windows.tar.gz`, and unpack it.
+2. Put that ruby's `bin` folder first on your `PATH`, then MSYS2's folders, as in [Install a compiler](#install-a-compiler).
+3. Follow steps 1 to 3 for Windows in [Install a gem written in Rust](#install-a-gem-written-in-rust).
+4. Install the gem:
+
+   ```console
+   > gem install commonmarker -v 3.0.1
+   ```
+
+> [!WARNING]
+> Run the gem with that same ruby. Ruby loads an extension compiled for the other length without an error, and the extension then gets wrong lengths, or crashes Ruby. The same happens when the older ruby loads a gem that was published compiled for 8-byte lengths, so install your program's other gems with `gem install --platform ruby`, which takes their source.
+
+The older ruby doesn't have the fixes of later releases.
 
 ## Keep a Rust gem's path short on Windows
 
@@ -230,12 +248,12 @@ A Rust gem's build on Windows fails when the path of a file it writes reaches 26
 Can't open def file
 ```
 
-The build writes files deep inside the folder where the gem goes. For `commonmarker`, their paths are about 180 characters longer than the path of the ruby's folder, so that path can have some 70 at most. Do one of these:
+The build writes files deep inside the folder where the gem goes. For `commonmarker` 3.0.1, their paths are about 180 characters longer than the path of the ruby's folder, so that path can have some 70 at most. Do one of these:
 
 - Put the ruby in a folder with a short path, such as `C:\words\ruby`. When you have installed the gems, you can move it anywhere.
 - Install the gems in a folder with a short path. Set `GEM_HOME` before you install, and again before you run the program:
 
   ```console
   > $env:GEM_HOME = "C:\gems"
-  > gem install commonmarker
+  > gem install commonmarker -v 3.0.1
   ```
