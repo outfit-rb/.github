@@ -1,6 +1,6 @@
 # How to install a gem with a native extension
 
-This guide shows you how to install a gem that has code in C, C++, or Rust into one of Outfit's rubies, on macOS, Linux, or Windows. Some such gems are published compiled. RubyGems compiles the others on your computer, which needs a compiler there. On Windows, a Rust gem that uses the library `magnus` 0.9.4 [compiles only with an older ruby](#install-a-gem-that-uses-magnus-on-windows).
+This guide shows you how to install a gem that has code in C, C++, or Rust into one of Outfit's rubies, on macOS, Linux, or Windows. Some such gems are published compiled. RubyGems compiles the others on your computer, which needs a compiler there. On x86-64 Windows, a Rust gem that uses the library `magnus` 0.9.4 [compiles only with an older ruby](#install-a-gem-that-uses-magnus-on-windows).
 
 In these commands, `gem` is the one in the ruby's `bin` folder. Put that folder first on your `PATH`, whatever you compile: some build tools, among them the one that most Rust gems use, look for `ruby` there. If you [installed the ruby with mise](install-with-mise.md), mise has done it.
 
@@ -139,7 +139,7 @@ For all the gems of a project's `Gemfile`:
 > bundle pristine
 ```
 
-`bundle install` isn't enough, since it skips a gem that is already installed. A gem that uses the Rust library `magnus` 0.9.4 [doesn't compile](#install-a-gem-that-uses-magnus-on-windows) with a ruby of 0.5.0 or later.
+`bundle install` isn't enough, since it skips a gem that is already installed. A gem that uses the Rust library `magnus` 0.9.4 [doesn't compile](#install-a-gem-that-uses-magnus-on-windows) with an x86-64 ruby of 0.5.0 or later.
 
 ## Install a gem written in Rust
 
