@@ -1,4 +1,4 @@
-# Outfit's documentation
+# All documentation
 
 Outfit makes rubies you can put in your software: CRuby for macOS, Linux, Windows, iOS, and Android, in a folder that runs from anywhere. In these pages, **a ruby** is one of those folders, and **Ruby** is the language and the project that Outfit builds them from.
 

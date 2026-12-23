@@ -1,4 +1,4 @@
-# Outfit
+# What is Outfit?
 
 Rubies for computers and phones of every kind, built from [Ruby](https://www.ruby-lang.org/)'s source, for anyone to take into their software.
 
