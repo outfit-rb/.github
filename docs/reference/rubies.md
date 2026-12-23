@@ -105,9 +105,14 @@ The source of each library, with how to build and replace it, is in the ruby's `
 | Platform | YJIT | ZJIT |
 | - | - | - |
 | macOS, Linux, Android | yes | yes |
-| Windows, iOS | no | no |
+| Windows | yes | no |
+| iOS | no | no |
 
-Each is off until you turn it on, with `--yjit` or `--zjit`, or with `RubyVM::YJIT.enable` or `RubyVM::ZJIT.enable` in a program that is running. On Windows, Ruby warns that it was built without the JIT you asked for, and runs without it.
+The Windows rubies of outfit-rb/builds 0.5.0 and earlier, and of outfit-rb/builds-dev before 0.4.1, have no YJIT.
+
+Each JIT is off until you turn it on, with `--yjit` or `--zjit`, or with `RubyVM::YJIT.enable` or `RubyVM::ZJIT.enable` in a program that is running. If you give the option of a JIT that a ruby lacks, Ruby warns that it was built without that JIT, and runs your program without it.
+
+Ruby's maintainers support YJIT on Windows only in builds made with Microsoft's compiler. Outfit builds its Windows rubies with GCC on x86-64 and Clang on ARM64, with [a patch](patches.md#compiling-ruby) that lets them have YJIT. If a program fails on Windows only when YJIT is on, run it without YJIT, and [report the problem to Outfit](../README.md#get-help), not to Ruby's maintainers.
 
 ## CA certificates
 
