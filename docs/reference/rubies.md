@@ -28,7 +28,7 @@ The Windows rubies also have DLLs that gems compiled with MSYS2 load: `libz-1.dl
 
 | | A ruby of Outfit's |
 | - | - |
-| `Integer` arithmetic on large numbers | uses Ruby's code, without GMP, so `Integer::GMP_VERSION` is undefined, except in [the opt-in rubies](#opt-in-rubies) that have GMP |
+| `Integer` arithmetic on large numbers | uses Ruby's code, without GMP, so `Integer::GMP_VERSION` is undefined, except in [the opt-in rubies](#opt-in-rubies) |
 | `ri` | can't show Ruby's documentation, which is left out; RubyGems adds that of the gems you install |
 | Installed gems | go in the ruby's folder, unless `GEM_HOME` or an option says otherwise |
 | [CA certificates](#ca-certificates) | come from the computer, or else from the ruby |
@@ -79,15 +79,14 @@ Every native library is aligned for 16 KB pages.
 
 ## Opt-in rubies
 
-Each platform's opt-in ruby has what its default ruby has, and most have more libraries, each in a file of its own:
+Each platform's opt-in ruby has what its default ruby has, and more libraries, each in a file of its own:
 
 | Opt-in ruby | GMP | libxcrypt |
 | - | - | - |
 | macOS | `lib/libgmp.10.dylib` | |
 | glibc Linux | `lib/libgmp.so.10` | `lib/libcrypt.so.2` |
 | musl Linux | `lib/libgmp.so.10` | |
-| Windows on x86-64 | `bin\libgmp-10.dll` | |
-| Windows on ARM64 | | |
+| Windows | `bin\libgmp-10.dll` | |
 | iOS | `lib/libgmp.dylib` in each slice, which `outfit.links` lists as the framework `OutfittedRubyGMP` | |
 | Android | `libgmp.so` in the AAR, for each ABI | |
 
