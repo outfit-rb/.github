@@ -38,9 +38,9 @@ These changes are the easiest to doubt, since Ruby works for most programs witho
 
 On Windows, C code sees the length of a String or an Array as a number of 32 or 64 bits, depending on how Ruby was built. A gem that is published compiled was built against somebody else's Ruby, and it has to agree with yours. If it doesn't, Ruby loads the gem without an error. The gem asks which items of an Array a range covers, and gets numbers that mean nothing.
 
-In Ruby 4.1 the lengths are 64 bits when Ruby is built with Microsoft's compiler, and 32 with GCC and Clang, which build Outfit's rubies. [rake-compiler-dock](https://github.com/rake-compiler/rake-compiler-dock), which maintainers use to compile gems for Windows, compiles them for 64, and RubyInstaller builds Ruby's master with 64. One patch does the same.
+On Windows, Ruby 4.1 built with Microsoft's compiler has 64-bit lengths. Built with GCC or Clang, as Outfit's rubies are, it takes a `long` for a length, and a `long` is 32 bits on Windows. [rake-compiler-dock](https://github.com/rake-compiler/rake-compiler-dock), which maintainers use to compile gems for Windows, compiles them for 64 bits, and RubyInstaller builds Ruby's master with 64. So one of Outfit's patches makes the lengths 64 bits in its Windows rubies.
 
-Both do it with an option for the compiler, and Outfit prefers an option to a patch. This one doesn't go far enough. Ruby passes it on when it compiles a gem, but nothing passes it to a program that embeds Ruby, which has only Ruby's header files to go by. So the patch puts the width in a header file.
+rake-compiler-dock and RubyInstaller set the width with an option for the compiler, and Outfit prefers an option to a patch. Here an option doesn't go far enough. Ruby passes it on when it compiles a gem, but nothing passes it to a program that embeds Ruby, which has only Ruby's header files to go by. So the patch puts the width in a header file.
 
 ## Why patches, and not a fork
 

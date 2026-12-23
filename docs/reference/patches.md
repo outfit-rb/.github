@@ -69,6 +69,9 @@ Outfit's CI applies every series to both sources on each push. A workflow moves 
 | [`dir-fdsan-shared-descriptor`](https://github.com/outfit-rb/patches/blob/trunk/4.1/dir-fdsan-shared-descriptor.patch) | Android | `Dir.for_fd` can share a descriptor with another `Dir`, where Android ended the process. |
 | [`process-fork-child-exit`](https://github.com/outfit-rb/patches/blob/trunk/4.1/process-fork-child-exit.patch) | Android | A child that `fork` runs a block in ends without running the app's C exit handlers, which made Android abort it. |
 
+> [!WARNING]
+> With `configure-windows-len-64-bits`, C code that passes a `long *` where Ruby's headers take an `rb_len_t *`, such as to `rb_range_beg_len`, has to pass an `rb_len_t *` instead: a `long` is 4 bytes on Windows, and Ruby writes 8. GCC 14 and later and Clang 22 and later refuse to compile such code. An earlier compiler only warns.
+
 ## Patches to OpenSSL 3.5
 
 | Patch | Platforms | What changes |
