@@ -58,6 +58,7 @@ Outfit's CI applies every series to both sources on each push. A workflow moves 
 
 | Patch | Platforms | What changes |
 | - | - | - |
+| [`configure-windows-len-64-bits`](https://github.com/outfit-rb/patches/blob/trunk/4.1/configure-windows-len-64-bits.patch) | Windows | String and Array lengths (`rb_len_t`) are 64 bits, as in the Rubies that gems for Ruby 4.1 on Windows are compiled against, where `configure` leaves them at 32. An extension, or a program that embeds Ruby, compiled against a Ruby without the patch has to be compiled again. |
 | [`openssl-windows-winsock-first`](https://github.com/outfit-rb/patches/blob/trunk/4.1/openssl-windows-winsock-first.patch) | Windows | The openssl extension calls Windows' socket functions, not the functions of the same names in Ruby's DLL, which made every TLS connection fail on ARM64. |
 | [`file-getgroups-failure`](https://github.com/outfit-rb/patches/blob/trunk/4.1/file-getgroups-failure.patch) | iOS | `File::Stat#readable?` and its siblings answer when `getgroups` fails, as it does in the iOS Simulator, where they raised `ArgumentError`. |
 | [`process-spawn-chdir-saves-copy`](https://github.com/outfit-rb/patches/blob/trunk/4.1/process-spawn-chdir-saves-copy.patch) | iOS | `Dir.pwd` works after a `Process.spawn` or `system` with `chdir:`, where it crashed a Ruby without `fork`. |

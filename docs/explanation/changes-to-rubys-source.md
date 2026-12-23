@@ -10,7 +10,7 @@ A change has a cost. It is one more thing that can break when Ruby's source move
 
 Each patch is also written so that anyone who builds Ruby for that platform could use it, whether or not they use anything else of Outfit's. That is why the patches are files in a repository of their own, and not steps in Outfit's build.
 
-## Four kinds of change
+## Five kinds of change
 
 ### Ruby doesn't compile there
 
@@ -33,6 +33,14 @@ One more patch is for programs that embed Ruby. Such a program could already nam
 Android ends a process that does certain things Linux only refuses, such as asking to become another user, or opening one folder's descriptor twice. Ruby does those things, and expects an error it can turn into an exception. The patches give Ruby the error, so that your code sees what it would see on Linux.
 
 These changes are the easiest to doubt, since Ruby works for most programs without them. The test Outfit uses is [ruby/spec](https://github.com/ruby/spec), the description of how Ruby behaves. If Ruby's own builds pass an example and a phone's ruby doesn't, and the phone could, something is wrong with the ruby. Each example that a ruby may fail is on [a list, with its reason](../reference/ruby-spec.md).
+
+### Published gems are compiled for another Ruby
+
+On Windows, C code sees the length of a String or an Array as a number of 32 or 64 bits, depending on how Ruby was built. A gem that is published compiled was built against somebody else's Ruby, and it has to agree with yours. If it doesn't, Ruby loads the gem without an error. The gem asks which items of an Array a range covers, and gets numbers that mean nothing.
+
+In Ruby 4.1 the lengths are 64 bits when Ruby is built with Microsoft's compiler, and 32 with GCC and Clang, which build Outfit's rubies. [rake-compiler-dock](https://github.com/rake-compiler/rake-compiler-dock), which maintainers use to compile gems for Windows, compiles them for 64, and RubyInstaller builds Ruby's master with 64. One patch does the same.
+
+Both do it with an option for the compiler, and Outfit prefers an option to a patch. This one doesn't go far enough. Ruby passes it on when it compiles a gem, but nothing passes it to a program that embeds Ruby, which has only Ruby's header files to go by. So the patch puts the width in a header file.
 
 ## Why patches, and not a fork
 
