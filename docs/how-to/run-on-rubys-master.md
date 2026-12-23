@@ -27,7 +27,7 @@ Install the ruby, and look at the day and the commit of Ruby's master it is from
 ```console
 % mise install
 % mise exec -- ruby -v
-ruby 4.1.0dev (2026-12-22 master db890a219b) +PRISM [arm64-darwin25]
+ruby 4.1.0dev (2026-12-23 master e290099d83) +PRISM [arm64-darwin25]
 ```
 
 Then install your gems, and run your tests as you otherwise do, after `mise exec --`:
@@ -42,7 +42,7 @@ To move to the next day's ruby, run `mise upgrade`, and then `bundle install` ag
 Without mise, download a file and unpack it as in [Put a ruby in a Ruby program's folder](../tutorials/give-a-program-a-ruby.md#put-a-ruby-beside-it). The files have the same names, with `dev` for the version:
 
 ```text
-https://github.com/outfit-rb/builds-dev/releases/download/v0.3.1/ruby-4.1.0-dev.x86_64_linux.tar.gz
+https://github.com/outfit-rb/builds-dev/releases/download/v0.3.3/ruby-4.1.0-dev.x86_64_linux.tar.gz
 ```
 
 ## Each day, in CI

@@ -70,7 +70,7 @@ It says on standard error what it is about to do, and prints the ruby's folder:
 ```console
 % ruby fetch_ruby.rb macos vendor
 Asking GitHub for the newest release of outfit-rb/builds
-Downloading https://github.com/outfit-rb/builds/releases/download/v0.4.1/ruby-4.1.0-preview2.macos.tar.gz
+Downloading https://github.com/outfit-rb/builds/releases/download/v0.4.2/ruby-4.1.0-preview2.macos.tar.gz
 vendor/ruby-macos
 ```
 
