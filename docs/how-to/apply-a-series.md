@@ -88,6 +88,7 @@ Configure and compile Ruby as you otherwise would. Some patches do nothing witho
 
 - `ruby-embed-libruby-path` and `ruby-executed-path-prefix` work in a Ruby configured with `--enable-load-relative`.
 - `openssl-bundled-cert-file` and `openssl-bundled-cert-file-fallback` point OpenSSL to a file that Ruby's build doesn't make. After `make install`, put your CA certificates, in PEM format, in `libexec/cert.pem` under Ruby's prefix. For `openssl-windows-bundled-cert-file`, the file is `etc/ssl/cert.pem` in the folder of the standard library.
+- `configure-windows-yjit` works when you give `configure` the option `--enable-yjit`. Install Rust for `x86_64-pc-windows-gnu`, or on ARM64 for `aarch64-pc-windows-gnullvm`, and put its `bin` folder on `PATH` after your C compiler's. Ahead of it, Rust's DLLs can take the place of GCC's own, and GCC then stops without a message.
 
 ## Apply the series to OpenSSL
 

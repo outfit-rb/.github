@@ -31,6 +31,7 @@ Outfit's CI applies every series to both sources on each push. A workflow moves 
 | [`vm-dump-without-system`](https://github.com/outfit-rb/patches/blob/trunk/4.1/vm-dump-without-system.patch) | iOS | Ruby compiles without the C library's `system()`, which it calls after a crash to run the command in `RUBY_ON_BUG`. |
 | [`process-spawn-without-system`](https://github.com/outfit-rb/patches/blob/trunk/4.1/process-spawn-without-system.patch) | iOS | Ruby compiles without `system()`. Where it also has no `fork`, `Process.spawn` raises `Errno::EPERM`, and `Kernel#system` returns `nil`. |
 | [`file-apple-cfstring-without-fork`](https://github.com/outfit-rb/patches/blob/trunk/4.1/file-apple-cfstring-without-fork.patch) | iOS | Ruby compiles for an Apple system without `fork`. |
+| [`configure-windows-yjit`](https://github.com/outfit-rb/patches/blob/trunk/4.1/configure-windows-yjit.patch) | Windows | `configure --enable-yjit` builds [YJIT](https://github.com/ruby/ruby/blob/master/doc/jit/yjit.md) into Ruby, where it stopped with an error. Ruby's maintainers support YJIT on Windows only in builds made with Microsoft's compiler. |
 | [`file-linux-types`](https://github.com/outfit-rb/patches/blob/trunk/4.1/file-linux-types.patch) | musl Linux | `file.c` compiles with musl: it includes the Linux kernel's header for `__u32` and `__u64`. The build needs those headers, which Alpine has in `linux-headers`. |
 
 ### Finding Ruby's files
