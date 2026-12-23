@@ -32,6 +32,7 @@ The Windows rubies also have DLLs that gems compiled with MSYS2 load: `libz-1.dl
 | `ri` | can't show Ruby's documentation, which is left out; RubyGems adds that of the gems you install |
 | Installed gems | go in the ruby's folder, unless `GEM_HOME` or an option says otherwise |
 | [CA certificates](#ca-certificates) | come from the computer, or else from the ruby |
+| [String and Array lengths in C](#string-and-array-lengths-on-windows) | are 64 bits on Windows, where a Ruby you compile with GCC or Clang has 32-bit ones |
 | [`String#crypt`](#stringcrypt) | reads traditional DES salts only, except on musl and in the opt-in rubies for glibc Linux |
 
 [Examples of ruby/spec](ruby-spec.md) lists the examples of Ruby's specs that a ruby may fail or skip, and why.
@@ -127,6 +128,17 @@ When `openssl.rb` falls back on the file in the ruby, it sets `SSL_CERT_FILE` to
 The rubies never read the Windows certificate store or the macOS keychain. The file in a ruby is the set of root certificates that Mozilla trusts for TLS. It is as old as the ruby.
 
 To trust another authority, such as a company's, put its certificate in one PEM file with the others you need, and name the file when you run your program: `SSL_CERT_FILE=/etc/company/roots.pem ruby app.rb`.
+
+## String and Array lengths on Windows
+
+`rb_len_t` is the C type of the lengths and indices of Strings and Arrays. In the Windows rubies it is 64 bits, as in the gems that rake-compiler-dock 1.13.0.rc2 compiles for Ruby 4.1. A `long` is 32 bits on Windows. After `require "rbconfig/sizeof"`, `RbConfig::SIZEOF["rb_len_t"]` is the width in bytes, 8.
+
+In the Windows rubies of outfit-rb/builds before 0.5.0, `rb_len_t` is 32 bits.
+
+> [!WARNING]
+> Compile again each extension, and each program that embeds Ruby, that you compiled against a Ruby 4.1 with 32-bit lengths. Ruby loads such an extension without an error, and the extension then gets wrong lengths and indices, or crashes Ruby.
+
+To compile gems again, see [Compile gems again on Windows](../how-to/install-a-native-gem.md#compile-gems-again-on-windows). C code that passes a `long *` for an `rb_len_t *` [has to change](patches.md#running-as-ruby-does-elsewhere) first. [Published gems are compiled for another Ruby](../explanation/changes-to-rubys-source.md#published-gems-are-compiled-for-another-ruby) says why the lengths are 64 bits.
 
 ## `String#crypt`
 

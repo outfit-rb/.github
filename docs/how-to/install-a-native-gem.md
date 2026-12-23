@@ -121,6 +121,26 @@ If RubyGems says `You have to install development tools first`, or `No such file
 
 A ruby has OpenSSL's and libyaml's headers and libraries, so a gem that needs those compiles without more. Any other library a gem needs, such as PostgreSQL's for `pg`, has to be on your computer, and on each computer where the gem runs.
 
+**If GCC says `passing argument 2 of 'rb_range_beg_len' from incompatible pointer type`** on Windows, or the same of another function that takes an `rb_len_t *`, the gem's C code gives Ruby a pointer to a `long`. A `long` is 4 bytes on Windows, and [Ruby's lengths are 8](../reference/rubies.md#string-and-array-lengths-on-windows). Use a version of the gem that passes an `rb_len_t *`, or ask its maintainers for one. Don't turn the error off: Ruby would write 8 bytes into those 4.
+
+## Compile gems again on Windows
+
+If you compiled gems with a Windows ruby of outfit-rb/builds before 0.5.0, and kept them in a folder outside the ruby, such as `GEM_HOME` or a project's `vendor/bundle`, compile them again with the ruby you have now. Ruby loads the old ones without an error, but they [get wrong lengths](../reference/rubies.md#string-and-array-lengths-on-windows) of Strings and Arrays, or crash Ruby.
+
+For a gem in `GEM_HOME`:
+
+```console
+> gem pristine bcrypt
+```
+
+For all the gems of a project's `Gemfile`:
+
+```console
+> bundle pristine
+```
+
+`bundle install` isn't enough, since it skips a gem that is already installed.
+
 ## Install a gem written in Rust
 
 Most Rust gems compile with `rb-sys`, which needs the compiler from [Install a compiler](#install-a-compiler), the library libclang, and Rust. If Rust isn't on your `PATH`, it downloads it into the gem's folder.
