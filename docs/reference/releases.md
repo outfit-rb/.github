@@ -70,8 +70,8 @@ Each release's notes list what changed.
 A file of one release is at its repository's `releases/download`, then the release's tag, then the file's name:
 
 ```text
-https://github.com/outfit-rb/builds/releases/download/v0.5.2/ruby-4.1.0-preview2.macos.tar.gz
-https://github.com/outfit-rb/builds-dev/releases/download/v0.4.4/ruby-4.1.0-dev.macos.tar.gz
+https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-4.1.0-preview2.macos.tar.gz
+https://github.com/outfit-rb/builds-dev/releases/download/v0.4.5/ruby-4.1.0-dev.macos.tar.gz
 ```
 
 A file of the newest release is at `releases/latest/download`, then the file's name. The list of the newest release's files, whose name never changes, is at:

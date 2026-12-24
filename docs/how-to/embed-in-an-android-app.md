@@ -14,8 +14,8 @@ Run these in the project's folder.
    SPDX-SnippetCopyrightText: 2026 setdef
    SPDX-License-Identifier: MIT-0 -->
    ```sh
-   curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.2/ruby-4.1.0-preview2.android.tar.gz
-   curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.2/SHA256SUMS
+   curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-4.1.0-preview2.android.tar.gz
+   curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/SHA256SUMS
    sha256sum -c --ignore-missing SHA256SUMS
    tar -xzf ruby-4.1.0-preview2.android.tar.gz
    ```

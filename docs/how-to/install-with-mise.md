@@ -90,7 +90,7 @@ ruby = "4.1.0-preview2"
 
 [settings.ruby]
 compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.5.2/ruby-{version}.{platform}.tar.gz"
+precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-{version}.{platform}.tar.gz"
 ```
 <!-- SPDX-SnippetEnd -->
 

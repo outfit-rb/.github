@@ -42,7 +42,7 @@ To move to the next day's ruby, run `mise upgrade`, and then `bundle install` ag
 Without mise, download a file and unpack it as in [Put a ruby in a Ruby program's folder](../tutorials/give-a-program-a-ruby.md#put-a-ruby-beside-it). The files have the same names, with `dev` for the version:
 
 ```text
-https://github.com/outfit-rb/builds-dev/releases/download/v0.4.4/ruby-4.1.0-dev.x86_64_linux.tar.gz
+https://github.com/outfit-rb/builds-dev/releases/download/v0.4.5/ruby-4.1.0-dev.x86_64_linux.tar.gz
 ```
 
 ## Each day, in CI
