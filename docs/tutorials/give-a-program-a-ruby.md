@@ -54,20 +54,20 @@ Now download a ruby, and the list of checksums of the files in its release. Then
 <summary>macOS</summary>
 
 ```console
-% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-4.1.0-preview2.macos.tar.gz
-% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/SHA256SUMS
+% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/ruby-4.1.0.macos.tar.gz
+% curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/SHA256SUMS
 % sha256sum -c --ignore-missing SHA256SUMS
-ruby-4.1.0-preview2.macos.tar.gz: OK
+ruby-4.1.0.macos.tar.gz: OK
 ```
 
 If the last line doesn't end in `OK`, delete both files and download them again. Then unpack the ruby into a folder named `ruby`, and ask it for its version:
 
 ```console
 % mkdir ruby
-% tar -xzf ruby-4.1.0-preview2.macos.tar.gz -C ruby --strip-components=1
-% rm ruby-4.1.0-preview2.macos.tar.gz SHA256SUMS
+% tar -xzf ruby-4.1.0.macos.tar.gz -C ruby --strip-components=1
+% rm ruby-4.1.0.macos.tar.gz SHA256SUMS
 % ruby/bin/ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
+ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin25]
 ```
 
 </details>
@@ -76,20 +76,20 @@ ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
 <summary>Linux</summary>
 
 ```console
-$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-4.1.0-preview2.x86_64_linux.tar.gz
-$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/SHA256SUMS
+$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/ruby-4.1.0.x86_64_linux.tar.gz
+$ curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/SHA256SUMS
 $ sha256sum -c --ignore-missing SHA256SUMS
-ruby-4.1.0-preview2.x86_64_linux.tar.gz: OK
+ruby-4.1.0.x86_64_linux.tar.gz: OK
 ```
 
 If the last line doesn't end in `OK`, delete both files and download them again. Then unpack the ruby into a folder named `ruby`, and ask it for its version:
 
 ```console
 $ mkdir ruby
-$ tar -xzf ruby-4.1.0-preview2.x86_64_linux.tar.gz -C ruby --strip-components=1
-$ rm ruby-4.1.0-preview2.x86_64_linux.tar.gz SHA256SUMS
+$ tar -xzf ruby-4.1.0.x86_64_linux.tar.gz -C ruby --strip-components=1
+$ rm ruby-4.1.0.x86_64_linux.tar.gz SHA256SUMS
 $ ruby/bin/ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
+ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [x86_64-linux]
 ```
 
 </details>
@@ -98,21 +98,21 @@ ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
 <summary>Windows</summary>
 
 ```console
-> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-4.1.0-preview2.x86_64_windows.tar.gz
-> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/SHA256SUMS
-> $sum = (Get-FileHash ruby-4.1.0-preview2.x86_64_windows.tar.gz).Hash
+> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/ruby-4.1.0.x86_64_windows.tar.gz
+> curl.exe -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/SHA256SUMS
+> $sum = (Get-FileHash ruby-4.1.0.x86_64_windows.tar.gz).Hash
 > (Select-String $sum SHA256SUMS).Line.Split()[-1]
-ruby-4.1.0-preview2.x86_64_windows.tar.gz
+ruby-4.1.0.x86_64_windows.tar.gz
 ```
 
 The last command looks in the list for your download's checksum, and prints the name of the file it is for. If it prints anything else, delete both files and download them again. Then unpack the ruby into a folder named `ruby`, and ask it for its version:
 
 ```console
 > mkdir ruby
-> tar -xzf ruby-4.1.0-preview2.x86_64_windows.tar.gz -C ruby --strip-components=1
-> rm ruby-4.1.0-preview2.x86_64_windows.tar.gz, SHA256SUMS
+> tar -xzf ruby-4.1.0.x86_64_windows.tar.gz -C ruby --strip-components=1
+> rm ruby-4.1.0.x86_64_windows.tar.gz, SHA256SUMS
 > ruby/bin/ruby -v
-ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
+ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [x64-mingw-ucrt]
 ```
 
 </details>

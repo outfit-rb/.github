@@ -37,11 +37,11 @@ Each platform has two rubies: the default ruby, and an opt-in ruby, whose files 
 
 | File | Contents |
 | - | - |
-| `ruby-4.1.0-preview2.macos.tar.gz` | the ruby, in a folder named `ruby-macos` |
-| `ruby-4.1.0-preview2.macos.notices.txt` | its `notices/NOTICES.txt`: each component, with its license and the license's text |
-| `ruby-4.1.0-preview2.macos.spdx.json` | its `notices/sbom.spdx.json`: a software bill of materials in SPDX 2.3 |
+| `ruby-4.1.0.macos.tar.gz` | the ruby, in a folder named `ruby-macos` |
+| `ruby-4.1.0.macos.notices.txt` | its `notices/NOTICES.txt`: each component, with its license and the license's text |
+| `ruby-4.1.0.macos.spdx.json` | its `notices/sbom.spdx.json`: a software bill of materials in SPDX 2.3 |
 
-A ruby with code whose license requires its source has a fourth file, such as `ruby-4.1.0-preview2.x86_64_windows.sources.tar.gz`, with the same files as the ruby's `notices/sources`. The Windows rubies have one, and so does every opt-in ruby.
+A ruby with code whose license requires its source has a fourth file, such as `ruby-4.1.0.x86_64_windows.sources.tar.gz`, with the same files as the ruby's `notices/sources`. The Windows rubies have one, and so does every opt-in ruby.
 
 The folder in an archive is named for the platform alone, `ruby-WORD` or `ruby-WORD_optin`, whatever the version.
 
@@ -70,7 +70,7 @@ Each release's notes list what changed.
 A file of one release is at its repository's `releases/download`, then the release's tag, then the file's name:
 
 ```text
-https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-4.1.0-preview2.macos.tar.gz
+https://github.com/outfit-rb/builds/releases/download/v0.5.4/ruby-4.1.0.macos.tar.gz
 https://github.com/outfit-rb/builds-dev/releases/download/v0.4.6/ruby-4.1.0-dev.macos.tar.gz
 ```
 

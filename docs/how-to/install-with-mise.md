@@ -33,7 +33,7 @@ You need mise [installed and activated](https://mise.jdx.dev/getting-started.htm
    ```console
    % mise install
    % ruby -v
-   ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [arm64-darwin25]
+   ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin25]
    ```
 
    </details>
@@ -44,7 +44,7 @@ You need mise [installed and activated](https://mise.jdx.dev/getting-started.htm
    ```console
    $ mise install
    $ ruby -v
-   ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x86_64-linux]
+   ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [x86_64-linux]
    ```
 
    </details>
@@ -55,7 +55,7 @@ You need mise [installed and activated](https://mise.jdx.dev/getting-started.htm
    ```console
    > mise install
    > ruby -v
-   ruby 4.1.0preview2 (2026-12-08 master 30054fe83a) +PRISM [x64-mingw-ucrt]
+   ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [x64-mingw-ucrt]
    ```
 
    </details>
@@ -86,11 +86,11 @@ SPDX-SnippetCopyrightText: 2026 setdef
 SPDX-License-Identifier: MIT-0 -->
 ```toml
 [tools]
-ruby = "4.1.0-preview2"
+ruby = "4.1.0"
 
 [settings.ruby]
 compile = false
-precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-{version}.{platform}.tar.gz"
+precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.5.4/ruby-{version}.{platform}.tar.gz"
 ```
 <!-- SPDX-SnippetEnd -->
 

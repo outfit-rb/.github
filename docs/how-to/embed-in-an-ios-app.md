@@ -9,11 +9,11 @@ An iOS app can load compiled code only from frameworks in its bundle. So Ruby's 
 1. Download the ruby, check it, and unpack it:
 
    ```console
-   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/ruby-4.1.0-preview2.ios.tar.gz
-   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.3/SHA256SUMS
+   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/ruby-4.1.0.ios.tar.gz
+   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/SHA256SUMS
    % sha256sum -c --ignore-missing SHA256SUMS
-   ruby-4.1.0-preview2.ios.tar.gz: OK
-   % tar -xzf ruby-4.1.0-preview2.ios.tar.gz
+   ruby-4.1.0.ios.tar.gz: OK
+   % tar -xzf ruby-4.1.0.ios.tar.gz
    ```
 
    If you want [the opt-in ruby](../reference/rubies.md#opt-in-rubies), its file and folder have `ios_optin` in their names in place of `ios`. The other steps are the same.
