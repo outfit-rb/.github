@@ -33,7 +33,7 @@ The Windows rubies also have DLLs that gems compiled with MSYS2 load: `libz-1.dl
 | Installed gems | go in the ruby's folder, unless `GEM_HOME` or an option says otherwise |
 | [CA certificates](#ca-certificates) | come from the computer, or else from the ruby |
 | [String and Array lengths in C](#string-and-array-lengths-on-windows) | are 64 bits on Windows, where a Ruby you compile with GCC or Clang has 32-bit ones |
-| [`String#crypt`](#stringcrypt) | reads traditional DES salts only, except on musl and in the opt-in rubies for glibc Linux |
+| [`String#crypt`](#stringcrypt) | doesn't call the computer's `crypt(3)` on glibc Linux, so it raises `NotImplementedError` from Ruby 4.1.0, except in the opt-in rubies |
 
 [Examples of ruby/spec](ruby-spec.md) lists the examples of Ruby's specs that a ruby may fail or skip, and why.
 
@@ -92,7 +92,7 @@ Each platform's opt-in ruby has what its default ruby has, and more libraries, e
 
 Ruby calls [GMP](https://gmplib.org/) to multiply and divide Integers of some hundreds of digits or more, and to convert them to and from strings. The results are the same as without it. `Integer::GMP_VERSION` is GMP's version, such as `"GMP 6.3.0"`.
 
-[libxcrypt](https://github.com/besser82/libxcrypt) gives [`String#crypt`](#stringcrypt) more hash formats.
+Ruby calls [libxcrypt](https://github.com/besser82/libxcrypt) for [`String#crypt`](#stringcrypt).
 
 Ruby's library needs the libraries in the table, so an opt-in ruby doesn't start without them. On iOS, an app that lacks the framework `OutfittedRubyGMP` ends as it starts.
 
@@ -146,16 +146,23 @@ To compile gems again, see [Compile gems again on Windows](../how-to/install-a-n
 
 ## `String#crypt`
 
-| Ruby | Hash formats |
-| - | - |
-| macOS, Windows, iOS, Android, and the default rubies on glibc Linux | traditional DES |
-| the opt-in rubies on glibc Linux | those of [libxcrypt](https://github.com/besser82/libxcrypt), such as SHA-512's `$6$` and yescrypt's `$y$` |
-| musl Linux | musl's, such as SHA-512's `$6$` |
+`String#crypt` is deprecated from Ruby 4.1.0, and Ruby's `NEWS.md` says that Ruby 4.2 won't have it. What it does depends on whether Ruby was compiled with a `crypt(3)` from a C library:
+
+| Ruby | In the previews of 4.1.0 | From 4.1.0 |
+| - | - | - |
+| Windows, Android, and the default rubies on glibc Linux | makes traditional DES hashes | raises `NotImplementedError` |
+| macOS and iOS | makes traditional DES hashes | does the same, and warns that it is deprecated |
+| the opt-in rubies on glibc Linux | makes the hashes of [libxcrypt](https://github.com/besser82/libxcrypt), such as SHA-512's `$6$` and yescrypt's `$y$` | does the same, and warns that it is deprecated |
+| musl Linux | makes musl's hashes, such as SHA-512's `$6$` | does the same, and warns that it is deprecated |
 
 > [!WARNING]
-> Where a ruby has only traditional DES, `crypt` with a salt of another format raises nothing. It takes the salt's first two characters as a DES salt, and returns a short hash that matches nothing made elsewhere.
+> On musl Linux, and where `crypt` makes only traditional DES hashes, a salt of a format it can't make, such as `$y$`, doesn't raise an error. `crypt` takes the salt's first two characters as a DES salt, and returns a short hash that matches nothing made elsewhere.
+
+On macOS, for example, a salt for SHA-512 gives a DES hash. `-W0` turns off Ruby's warnings:
 
 ```console
-$ ruby -e 'p "secret".crypt("$6$saltsalt$")'
+% ruby -W0 -e 'p "secret".crypt("$6$saltsalt$")'
 "$6/iozuRTIzwY"
 ```
+
+To hash passwords, use the gem [bcrypt](https://rubygems.org/gems/bcrypt) or [argon2](https://rubygems.org/gems/argon2), as `NEWS.md` recommends. RubyGems [compiles both](../how-to/install-a-native-gem.md) as it installs them. `NEWS.md` also lists [string-crypt](https://rubygems.org/gems/string-crypt), a gem that defines `String#crypt`, but its version 0.9.0 doesn't work with Ruby 4.1.

@@ -19,13 +19,13 @@ Some developers will do that work for what they get in return, and others won't.
 - **The default ruby** has only code that you can distribute as part of any app, through any store, with nothing more to do than leave the ruby as it is, notices included.
 - **The opt-in ruby** can also have code whose license requires more of you.
 
-The difference is meant to be one of degree. Every program and gem that runs on one runs on the other, and the opt-in ruby may only be faster or more thorough.
+The difference is meant to be one of degree. Every program and gem that runs on one runs on the other, and the opt-in ruby may only be faster or more thorough. `String#crypt` on glibc Linux is the one exception.
 
 What the opt-in ruby brings on every platform, phones included, is [GMP](https://gmplib.org/), a library for arithmetic on large numbers. Its license is a choice of the LGPL 3 or the GPL 2, or a later version of either. Ruby has its own code for that arithmetic, and the two get the same answers, but GMP gets there sooner when an Integer has hundreds of digits or more. On an x86-64 Linux computer, it multiplied two Integers of 1,000 digits in a third of the time, and two of 100,000 digits in a sixth. A program that never works with numbers of that size gains nothing from it.
 
 In the opt-in ruby for Windows on ARM64, GMP is compiled from its C code alone, without the assembly code that speeds it up on other platforms.
 
-On glibc Linux, the opt-in ruby also has [libxcrypt](https://github.com/besser82/libxcrypt), under the LGPL 2.1. With it, `String#crypt` can make and check the modern password hashes that Linux systems use, where the default ruby has only the traditional kind. The opt-in ruby for ARM64 Linux with glibc also runs on older systems, [for a reason that is itself a license](rubies-that-run-from-any-folder.md#what-a-ruby-still-needs-from-a-computer).
+On glibc Linux, the opt-in ruby also has [libxcrypt](https://github.com/besser82/libxcrypt), under the LGPL 2.1. It is there for `String#crypt`, which Ruby leaves to a C library that it is compiled with. The default ruby for glibc Linux is compiled without one, so from Ruby 4.1.0 [the method raises an error](../reference/rubies.md#stringcrypt) in it, as in any Ruby compiled that way. The opt-in ruby for ARM64 Linux with glibc also runs on older systems, [for a reason that is itself a license](rubies-that-run-from-any-folder.md#what-a-ruby-still-needs-from-a-computer).
 
 [Opt-in rubies](../reference/rubies.md#opt-in-rubies) lists what each one has, and where.
 
