@@ -1,0 +1,19 @@
+/*
+ * The style sheet of https://outfit-rb.github.io, which RDoculous's
+ * style-sheet setting links after its theme's.
+ */
+
+/*
+ * RDoculous's search covers classes and methods, and the site has none, so a
+ * search finds nothing.
+ */
+[data-search-container] { display: none; }
+
+/*
+ * On a narrow window, folio gives the search a row of its own. Without the
+ * search, the gaps around that row are empty space under the name and the
+ * buttons. A site with a version switcher keeps folio's spacing.
+ */
+@media (width <= 760px) {
+  .folio-head:not(:has(.folio-versions)) { align-content: center; row-gap: 0; padding-bottom: 12px; }
+}
