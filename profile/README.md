@@ -2,6 +2,8 @@
 
 Rubies for computers and phones of every kind, built from [Ruby](https://www.ruby-lang.org/)'s source, for anyone to take into their software.
 
+https://github.com/user-attachments/assets/2eda2a54-8dcf-45a5-bd06-2d65c17f89d4
+
 Someone who gives a Ruby program to a person without a ruby has to give them a ruby too. Outfit's build compiles CRuby for macOS, Linux, Windows, iOS, and Android, into a folder you can put anywhere and run from there, from Ruby's newest release and from each day's Ruby master. Each ruby comes with its notices and a software bill of materials, and you owe nothing for Outfit's part of it.
 
 ## How Outfit compares
