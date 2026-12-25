@@ -26,6 +26,8 @@ require_relative "bundle/bundler/setup"
 
 ## Write the launchers
 
+Each launcher clears `RUBYOPT` and `RUBYLIB`, since a person who uses Ruby may have set them for another ruby. The one for macOS and Linux also follows symbolic links, so a person can start your program through a link in a folder on their `PATH`.
+
 For macOS and Linux, save this as `words`, and run `chmod +x words`:
 
 <!-- SPDX-SnippetBegin
@@ -33,7 +35,8 @@ SPDX-SnippetCopyrightText: 2026 setdef
 SPDX-License-Identifier: MIT-0 -->
 ```sh
 #!/bin/sh
-here="$(cd "$(dirname "$0")" && pwd)"
+unset RUBYOPT RUBYLIB
+here="$(dirname "$(readlink -f "$0")")"
 exec "$here/ruby/bin/ruby" "$here/words.rb" "$@"
 ```
 <!-- SPDX-SnippetEnd -->
@@ -44,7 +47,11 @@ For Windows, save this as `words.cmd`:
 SPDX-SnippetCopyrightText: 2026 setdef
 SPDX-License-Identifier: MIT-0 -->
 ```bat
-@"%~dp0ruby\bin\ruby.exe" "%~dp0words.rb" %*
+@echo off
+setlocal
+set RUBYOPT=
+set RUBYLIB=
+"%~dp0ruby\bin\ruby.exe" "%~dp0words.rb" %*
 ```
 <!-- SPDX-SnippetEnd -->
 

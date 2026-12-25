@@ -139,7 +139,7 @@ It prints:
 
 ## Write a launcher
 
-Nobody should have to type the path of a ruby to count words. We'll write a launcher: a script that finds the ruby in its folder, wherever that folder is, and has it run our program.
+Nobody should have to type the path of a ruby to count words. We'll write a launcher: a script that finds the ruby in its folder, wherever that folder is, and has it run our program. It clears the variables `RUBYOPT` and `RUBYLIB` first, because the person who gets our program may have set them for another Ruby.
 
 <details>
 <summary>macOS</summary>
@@ -151,7 +151,8 @@ SPDX-SnippetCopyrightText: 2026 setdef
 SPDX-License-Identifier: MIT-0 -->
 ```sh
 #!/bin/sh
-here="$(cd "$(dirname "$0")" && pwd)"
+unset RUBYOPT RUBYLIB
+here="$(dirname "$(readlink -f "$0")")"
 exec "$here/ruby/bin/ruby" "$here/words.rb" "$@"
 ```
 <!-- SPDX-SnippetEnd -->
@@ -174,7 +175,8 @@ SPDX-SnippetCopyrightText: 2026 setdef
 SPDX-License-Identifier: MIT-0 -->
 ```sh
 #!/bin/sh
-here="$(cd "$(dirname "$0")" && pwd)"
+unset RUBYOPT RUBYLIB
+here="$(dirname "$(readlink -f "$0")")"
 exec "$here/ruby/bin/ruby" "$here/words.rb" "$@"
 ```
 <!-- SPDX-SnippetEnd -->
@@ -196,7 +198,11 @@ Save this as `words.cmd`:
 SPDX-SnippetCopyrightText: 2026 setdef
 SPDX-License-Identifier: MIT-0 -->
 ```bat
-@"%~dp0ruby\bin\ruby.exe" "%~dp0words.rb" %*
+@echo off
+setlocal
+set RUBYOPT=
+set RUBYLIB=
+"%~dp0ruby\bin\ruby.exe" "%~dp0words.rb" %*
 ```
 <!-- SPDX-SnippetEnd -->
 
