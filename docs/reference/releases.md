@@ -59,9 +59,12 @@ A release has a version of its own, which is its tag, such as `v1.2.3`. It follo
 | a platform taken out, or a change to the files' names or layout | | major |
 | a newer release of the same minor version of Ruby | 4.1.1 after 4.1.0 | minor |
 | a platform added | | minor |
-| anything else, such as a newer OpenSSL | | patch |
+| a newer version of anything else a ruby is built from | a newer OpenSSL | minor |
+| a fix, with none of the other changes | a license added to a ruby's notices | patch |
 
-While the major version is 0, a change that would raise the major version raises the minor one, and any other change raises the patch version. In outfit-rb/builds-dev, a newer commit of Ruby's master raises the patch version.
+In outfit-rb/builds-dev, a newer commit of Ruby's master raises the minor version, whatever it changes in Ruby. A platform that a release leaves out because its ruby failed that day isn't taken out. The other rows are the same.
+
+Before version 1.0.0 of either repository, a change that would raise the major version raises the minor one, and any other change raises the patch version.
 
 Each release's notes list what changed.
 
