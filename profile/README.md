@@ -29,4 +29,8 @@ Someone who gives a Ruby program to a person without a ruby has to give them a r
 
 ## Getting help
 
-Ask on the [Outfit forum](https://forum.setdef.com/c/outfit/20), for questions and problems alike. Report a security vulnerability privately, as the `SECURITY.md` of the project it's in says.
+Ask on the [Outfit forum](https://forum.setdef.com/c/outfit/20), for questions and problems alike.
+
+To send a patch to any of these projects, email it with `git send-email` to `replies+outfit@forum.setdef.com`. [git-send-email.io](https://git-send-email.io) shows how to set that up, and [Send a patch](https://github.com/setdef/discourse-git-patches/blob/trunk/docs/send-patches.md) covers the rest, such as a new version of your patch or a series.
+
+Report a security vulnerability privately, as the `SECURITY.md` of the project it's in says.
