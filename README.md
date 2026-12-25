@@ -3,8 +3,8 @@
 The user documentation of [Outfit](https://github.com/outfit-rb), which makes rubies you can put in your software, and the profile of the organization on GitHub. A ruby is [Ruby](https://www.ruby-lang.org/) in a folder that runs from anywhere.
 
 - [Read the documentation](docs/README.md): a tutorial, guides, reference, explanations, and where to get help.
-- [outfit.setdef.com](https://outfit.setdef.com) has the same pages, built with the settings in [outfit-rb/outfit-rb.github.io](https://github.com/outfit-rb/outfit-rb.github.io).
-- [The profile](profile/README.md) is what [github.com/outfit-rb](https://github.com/outfit-rb) shows, and the site's main page.
+- [outfit.setdef.com/docs](https://outfit.setdef.com/docs/) has the same pages, built with the settings in [outfit-rb/outfit-rb.github.io](https://github.com/outfit-rb/outfit-rb.github.io).
+- [The profile](profile/README.md) is what [github.com/outfit-rb](https://github.com/outfit-rb) shows, and a page of the documentation.
 
 ## License
 
