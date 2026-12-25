@@ -7,9 +7,9 @@ path = "**"
 SPDX-FileCopyrightText = "2026 setdef"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
-# The workflows, and the site's style sheet and front page, which are code and
-# never reach a ruby.
+# The workflows and the site's style sheet, which are code and never reach
+# a ruby.
 [[annotations]]
-path = [".github/**", ".front-page.html.erb"]
+path = ".github/**"
 SPDX-FileCopyrightText = "2026 setdef"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
