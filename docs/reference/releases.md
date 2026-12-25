@@ -49,7 +49,7 @@ The folder in an archive is named for the platform alone, `ruby-WORD` or `ruby-W
 
 ## Versions
 
-A file is named for the version of Ruby in it: `4.1.0`, `4.1.0-preview2`, or `4.1.0-dev` for Ruby's master.
+A file is named for the version of Ruby in it, such as `4.1.0` for a release, `4.1.0-preview2` for a preview, or `4.1.0-dev` for Ruby's master.
 
 A release has a version of its own, which is its tag, such as `v1.2.3`. It follows [Semantic Versioning](https://semver.org):
 

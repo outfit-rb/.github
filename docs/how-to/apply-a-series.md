@@ -22,7 +22,6 @@ You need git, and [what Ruby's build needs](https://docs.ruby-lang.org/en/master
    % sum=$(sed -n 's/^sha256: //p' patches/4.1/source.yml)
    % curl -LO "$url"
    % echo "$sum  ${url##*/}" | shasum -a 256 -c
-   ruby-4.1.0-preview2.tar.gz: OK
    ```
 
    </details>
@@ -35,10 +34,11 @@ You need git, and [what Ruby's build needs](https://docs.ruby-lang.org/en/master
    $ sum=$(sed -n 's/^sha256: //p' patches/4.1/source.yml)
    $ curl -LO "$url"
    $ echo "$sum  ${url##*/}" | sha256sum -c
-   ruby-4.1.0-preview2.tar.gz: OK
    ```
 
    </details>
+
+   The last command prints the file's name, then `OK`. If it prints `FAILED` instead, delete the file and download it again.
 
 3. Unpack it beside `patches`, and go into its folder:
 
