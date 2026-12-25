@@ -1,12 +1,12 @@
 # Asks outfit-rb/outfit-rb.github.io to build and publish the site again
 # when a push to trunk changes what the site shows: the docs, the
-# profile, or the site's style sheet. GitHub starts that repository's
-# Pages workflow on a repository_dispatch of docs-changed, which only a
-# token with access to that repository can send, and the token GitHub
-# gives each run reaches this repository alone. So the job mints a token
-# of the release GitHub App, as setdef/Cutter's release workflow and
-# outfit-rb/build-tools' pins workflow do: the job declares the
-# environment that holds the App's key, and asks for a token for
+# profile, or the site's style sheet or front page. GitHub starts that
+# repository's Pages workflow on a repository_dispatch of docs-changed,
+# which only a token with access to that repository can send, and the
+# token GitHub gives each run reaches this repository alone. So the job
+# mints a token of the release GitHub App, as setdef/Cutter's release
+# workflow and outfit-rb/build-tools' pins workflow do: the job declares
+# the environment that holds the App's key, and asks for a token for
 # outfit-rb.github.io alone, with the one permission a dispatch needs.
 #
 # workflow_dispatch sends the same request by hand, to check that the App
@@ -22,6 +22,7 @@ on:
       - "docs/**"
       - "profile/**"
       - ".github/site.css"
+      - ".front-page.html.erb"
   workflow_dispatch:
 
 permissions: {}

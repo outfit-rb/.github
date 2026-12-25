@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title><%= ERB::Util.h(name) %> documentation</title>
+<meta name="description" content="Outfit makes rubies you can put in your software: CRuby for macOS, Linux, Windows, iOS, and Android.">
+<%- if canonical_url -%>
+<link rel="canonical" href="<%= ERB::Util.h(canonical_url) %>">
+<%- end -%>
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="icon" href="https://outfit.setdef.com/outfit/icon.svg" type="image/svg+xml">
+<%- page = ->(path) { "latest/docs/#{path}_md.html" } -%>
+<style>
+/* Outfit's look, as on outfit.setdef.com: rose and wine, ruby for words that act, Young Serif. */
+@font-face { font-family: "Young Serif"; font-display: swap; src: url("https://outfit.setdef.com/outfit/fonts/young-serif-400-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("https://outfit.setdef.com/outfit/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+:root { --rose-light: #f7dad7; --rose: #edc3c4; --wine-deep: #2e0512; --ruby: #c0103a; --ruby-ink: #8e0f2e; --ink: #4a0a1c; --cream: #fff8f2; --blush: #f6c9cf; --rule: #d9a5ad; color-scheme: light; accent-color: var(--ruby); scrollbar-color: var(--ruby-ink) var(--rose); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--rose-light); color: var(--ink); font: 400 1.125rem/1.6 "Young Serif", Georgia, serif; }
+::selection { background: var(--ruby); color: var(--cream); }
+:focus-visible { outline: 3px solid var(--ruby); outline-offset: 3px; border-radius: 4px; }
+a { color: var(--ruby-ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--ruby); text-decoration-thickness: 2px; }
+h1, h2, p, ul { margin: 0; }
+h1, h2 { font-weight: 400; text-wrap: balance; }
+code { font: 500 0.88em "JetBrains Mono", ui-monospace, monospace; }
+.masthead { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: 1.5rem clamp(1.25rem, 4vw, 3.5rem); }
+.masthead > a { font-size: 1.6rem; color: var(--ruby); text-decoration: none; }
+.masthead nav { display: flex; gap: clamp(1rem, 3vw, 2rem); }
+.masthead nav a { text-decoration: none; }
+main { max-width: 64rem; margin: 0 auto; padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(4rem, 9vw, 7rem); }
+h1 { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.05; color: var(--ruby); }
+.lede { margin-top: 1.1rem; max-width: 36em; font-size: 1.25rem; }
+.stones { display: block; width: 100%; height: auto; margin: clamp(1.5rem, 4vw, 2.5rem) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.start { font-size: clamp(1.3rem, 2.6vw, 1.7rem); line-height: 1.35; max-width: 30em; }
+.start a { color: var(--ruby); }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.5rem 3.5rem; margin-top: clamp(3rem, 7vw, 4.5rem); }
+h2 { font-size: 1.6rem; line-height: 1.2; color: var(--ruby-ink); margin-bottom: 0.8rem; }
+.groups ul { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
+.groups li { border-bottom: 1px solid var(--rule); }
+.groups a { display: block; padding: 0.6rem 0; text-decoration: none; }
+.groups a:hover { text-decoration: underline; }
+h3 { font: inherit; font-size: 0.95rem; color: var(--ruby-ink); margin: 1.4rem 0 0.4rem; }
+.about { display: block; margin-top: -0.4rem; padding-bottom: 0.6rem; font-size: 0.95rem; }
+.colophon { padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem); background: var(--wine-deep); color: var(--blush); font-size: 1rem; }
+.colophon a { color: var(--cream); }
+</style>
+</head>
+<body class="rdoculous-front-page">
+<header class="masthead">
+<a href="https://outfit.setdef.com/">Outfit</a>
+<nav aria-label="Outfit">
+<a href="https://github.com/outfit-rb/builds/releases">Downloads</a>
+<a href="https://forum.setdef.com/c/outfit/20">Forum</a>
+</nav>
+</header>
+<main>
+<h1><%= ERB::Util.h(name) %>'s documentation</h1>
+<p class="lede">Outfit makes rubies you can put in your software: CRuby for macOS, Linux, Windows, iOS, and Android, in a folder that runs from anywhere. In these pages, <strong>a ruby</strong> is one of those folders, and <strong>Ruby</strong> is the language and the project that Outfit builds them from.</p>
+<img class="stones" src="https://outfit.setdef.com/outfit/cuts-1600.jpg" alt="" width="1600" height="445">
+<p class="start">New here? Start with the tutorial, <a href="<%= page.("tutorials/give-a-program-a-ruby") %>">Put a ruby in a Ruby program's folder</a>, where you make a program that runs on a computer with no Ruby.</p>
+<div class="groups">
+<section>
+<h2>Get something done</h2>
+<h3>Give a program to people without Ruby</h3>
+<ul>
+<li><a href="<%= page.("how-to/package-a-program") %>">Package a program for macOS, Linux, and Windows</a><span class="about">From one computer.</span></li>
+<li><a href="<%= page.("how-to/install-a-native-gem") %>">Install a gem with a native extension</a><span class="about">Into a ruby.</span></li>
+</ul>
+<h3>Put Ruby in a phone app</h3>
+<ul>
+<li><a href="<%= page.("how-to/embed-in-an-ios-app") %>">Embed Ruby in an iOS app</a></li>
+<li><a href="<%= page.("how-to/embed-in-an-android-app") %>">Embed Ruby in an Android app</a></li>
+</ul>
+<h3>Use a ruby on your computer</h3>
+<ul>
+<li><a href="<%= page.("how-to/install-with-mise") %>">Install a ruby with mise</a></li>
+<li><a href="<%= page.("how-to/run-on-rubys-master") %>">Run a program on Ruby's master</a></li>
+</ul>
+<h3>Build on Outfit's work</h3>
+<ul>
+<li><a href="<%= page.("how-to/download-rubies-from-a-tool") %>">Download rubies from a tool</a></li>
+<li><a href="<%= page.("how-to/apply-a-series") %>">Apply a series of patches</a><span class="about">Patch Ruby's source, and compile it yourself.</span></li>
+</ul>
+</section>
+<section>
+<h2>Look something up</h2>
+<ul>
+<li><a href="<%= page.("reference/releases") %>">Releases</a><span class="about">The platforms, and the names of the files, versions, and URLs.</span></li>
+<li><a href="<%= page.("reference/rubies") %>">Rubies</a><span class="about">What is in a ruby on each platform, and how it differs from a Ruby you compile, including its JITs, its CA certificates, and <code>String#crypt</code>.</span></li>
+<li><a href="<%= page.("reference/ruby-spec") %>">Examples of ruby/spec</a><span class="about">The examples of Ruby's specs that each platform's ruby may fail or skip, and why.</span></li>
+<li><a href="<%= page.("reference/patches") %>">Patches</a><span class="about">Every change to Ruby's and OpenSSL's source, and the variables that a program that embeds Ruby can set.</span></li>
+</ul>
+<h2 style="margin-top: 2.5rem">Understand it</h2>
+<ul>
+<li><a href="<%= page.("explanation/rubies-that-run-from-any-folder") %>">Rubies that run from any folder</a><span class="about">What usually ties a Ruby to one place, and what a ruby still needs from a computer.</span></li>
+<li><a href="<%= page.("explanation/licenses-in-a-ruby") %>">Licenses in a ruby</a><span class="about">Whose work you distribute with a ruby, and why each platform has two.</span></li>
+<li><a href="<%= page.("explanation/changes-to-rubys-source") %>">Changes to Ruby's source</a><span class="about">Why Outfit patches Ruby, and how it decides what to change.</span></li>
+</ul>
+</section>
+</div>
+</main>
+<footer class="colophon">
+<p>Ask on the <a href="https://forum.setdef.com/c/outfit/20">Outfit forum</a>, about problems and mistakes in these pages alike. If you found a security vulnerability, report it privately, as the <code>SECURITY.md</code> of the project it is in says. Made by <a href="https://www.setdef.com/">setdef</a>.</p>
+</footer>
+</body>
+</html>
