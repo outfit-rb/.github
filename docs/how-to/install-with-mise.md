@@ -103,7 +103,7 @@ mise doesn't check a ruby it downloads this way against GitHub's checksum or att
 
 ## Install an opt-in ruby
 
-[An opt-in ruby](../reference/rubies.md#opt-in-rubies) has GMP, a library for arithmetic on large Integers, and on glibc Linux libxcrypt, which Ruby calls for [`String#crypt`](../reference/rubies.md#stringcrypt). On ARM64 Linux, the opt-in ruby also runs with [an older glibc](../reference/releases.md#platforms) than the default one. The licenses of the code it adds [require more of you](../explanation/licenses-in-a-ruby.md#two-rubies-for-each-platform) if you distribute the ruby. To install it, ask for it in the regular expression:
+[An opt-in ruby](../reference/rubies.md#opt-in-rubies) has GMP, a library for arithmetic on large Integers, and on glibc Linux libxcrypt, for more hash formats in [`String#crypt`](../reference/rubies.md#stringcrypt). On ARM64 Linux, the opt-in ruby also runs with [an older glibc](../reference/releases.md#platforms) than the default one. The licenses of the code it adds [require more of you](../explanation/licenses-in-a-ruby.md#two-rubies-for-each-platform) if you distribute the ruby. To install it, ask for it in the regular expression:
 
 <!-- SPDX-SnippetBegin
 SPDX-SnippetCopyrightText: 2026 setdef

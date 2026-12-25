@@ -14,7 +14,7 @@ Someone who gives a Ruby program to a person without a ruby has to give them a r
 - **Tomorrow's Ruby, today.** Traveling Ruby's rubies are of released versions of Ruby. With [Outfit's rubies of Ruby's master](https://github.com/outfit-rb/.github/blob/trunk/docs/how-to/run-on-rubys-master.md), you can run your program on the next Ruby every day before its release.
 - **Pack it your way.** [tebako](https://github.com/tamatebako/tebako) packs your program into one executable. With Outfit, your program's ruby is a folder you can put in a zip, an installer, a Mac app, or a phone app.
 - **Know what you ship.** Every ruby comes with its notices and an SPDX software bill of materials, and every change in Outfit's [patches to Ruby's source](https://github.com/outfit-rb/.github/blob/trunk/docs/explanation/changes-to-rubys-source.md) are transparent.
-- **Phone apps, too.** Outfit's default ruby includes only code licensed to allow redistribution on any store, the App Store included. Want more? The [opt-in ruby](https://github.com/outfit-rb/.github/blob/trunk/docs/explanation/licenses-in-a-ruby.md) adds GMP, for faster arithmetic on large Integers, and, on glibc Linux, libxcrypt, for `String#crypt`. Their licenses ask more of you.
+- **Phone apps, too.** Outfit's default ruby includes only code licensed to allow redistribution on any store, the App Store included. Want more? The [opt-in ruby](https://github.com/outfit-rb/.github/blob/trunk/docs/explanation/licenses-in-a-ruby.md) adds GMP, for faster arithmetic on large Integers, and, on glibc Linux, libxcrypt, for more `String#crypt` hash formats. Their licenses ask more of you.
 
 ## Where to start
 
