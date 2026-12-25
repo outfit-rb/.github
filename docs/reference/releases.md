@@ -4,7 +4,7 @@ Outfit publishes its rubies as files of GitHub releases, in two repositories.
 
 | Repository | Its rubies are built from | A release comes out |
 | - | - | - |
-| [outfit-rb/builds](https://github.com/outfit-rb/builds/releases) | Ruby's newest release, previews included | when anything a ruby is built from changes |
+| [outfit-rb/builds](https://github.com/outfit-rb/builds/releases) | Ruby's newest stable release | when anything a ruby is built from changes |
 | [outfit-rb/builds-dev](https://github.com/outfit-rb/builds-dev/releases) | a commit of Ruby's master | each day, and when the patches or the build change |
 
 A release of outfit-rb/builds has the rubies of every platform. A release of outfit-rb/builds-dev leaves out each platform whose ruby didn't build that day, or failed an example of ruby/spec that isn't [on its platform's list](ruby-spec.md), and an [issue](https://github.com/outfit-rb/builds-dev/issues) there says what failed.
@@ -49,7 +49,7 @@ The folder in an archive is named for the platform alone, `ruby-WORD` or `ruby-W
 
 ## Versions
 
-A file is named for the version of Ruby in it, such as `4.1.0` for a release, `4.1.0-preview2` for a preview, or `4.1.0-dev` for Ruby's master.
+A file is named for the version of Ruby in it, such as `4.1.0`, or `4.1.0-dev` for Ruby's master. The releases of outfit-rb/builds before the one with Ruby 4.1.0 have its previews, such as `4.1.0-preview2`.
 
 A release has a version of its own, which is its tag, such as `v1.2.3`. It follows [Semantic Versioning](https://semver.org):
 
@@ -61,7 +61,7 @@ A release has a version of its own, which is its tag, such as `v1.2.3`. It follo
 | a platform added | | minor |
 | anything else, such as a newer OpenSSL | | patch |
 
-While the major version is 0, a change that would raise the major version raises the minor one. In outfit-rb/builds-dev, a newer commit of Ruby's master raises the patch version.
+While the major version is 0, a change that would raise the major version raises the minor one, and any other change raises the patch version. In outfit-rb/builds-dev, a newer commit of Ruby's master raises the patch version.
 
 Each release's notes list what changed.
 
