@@ -17,11 +17,14 @@ You need mise [installed and activated](https://mise.jdx.dev/getting-started.htm
    ```toml
    [tools."github:outfit-rb/builds"]
    version = "latest"
+   minimum_release_age = "0s"
    matching_regex = '(macos|linux|musl|windows)\.tar\.gz$'
    ```
    <!-- SPDX-SnippetEnd -->
 
    The regular expression leaves out the release's other files, such as the opt-in rubies and the sources. mise picks the ruby for each person's computer from the rest, so the same lines work for everyone on the project.
+
+   With `minimum_release_age` at `0s`, mise installs a release as soon as it is out. You give up the day that mise otherwise waits, in which a bad release could be found before it reaches you. To keep the wait, leave that line out.
 
    For every project on your computer, put the lines in `~/.config/mise/config.toml` instead.
 
@@ -66,7 +69,7 @@ mise checks each download against the checksum GitHub lists for it, and checks [
 
 ## Keep everyone on the same ruby
 
-`latest` is the newest release that is at least a day old, which is how long mise waits by default. To have every computer install the same release until you decide otherwise, make a lockfile, and commit it:
+`latest` is the newest release when a computer installs it, so computers that install on different days can have different releases. To have every computer install the same release until you decide otherwise, make a lockfile, and commit it:
 
 ```sh
 touch mise.lock
@@ -108,6 +111,7 @@ SPDX-License-Identifier: MIT-0 -->
 ```toml
 [tools."github:outfit-rb/builds"]
 version = "latest"
+minimum_release_age = "0s"
 matching_regex = '(macos|linux|musl|windows)_optin\.tar\.gz$'
 ```
 <!-- SPDX-SnippetEnd -->
