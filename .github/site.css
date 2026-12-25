@@ -17,3 +17,16 @@
 @media (width <= 760px) {
   .folio-head:not(:has(.folio-versions)) { align-content: center; row-gap: 0; padding-bottom: 12px; }
 }
+
+/*
+ * "Start here" holds two pages from two folders, and RDoculous lists each
+ * inside its folder. These rules show the two links directly, until a section
+ * can list its pages flat (setdef/RDoculous#209), which makes them
+ * unnecessary. A closed <details> hides its links from a browser without
+ * ::details-content, so such a browser keeps the folders.
+ */
+@supports selector(::details-content) {
+  .folio-index-group:first-of-type li > details::details-content { content-visibility: visible; }
+  .folio-index-group:first-of-type li > details > summary { display: none; }
+  .folio-index-group:first-of-type li > details > ul { padding-left: 0; }
+}
