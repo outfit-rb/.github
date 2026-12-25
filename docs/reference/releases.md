@@ -84,4 +84,4 @@ A `latest` URL of a ruby stops working when a release has a newer version of Rub
 
 ## Attestations
 
-GitHub has a build provenance attestation for each file, which says that a workflow of the repository made it. mise checks it when it [installs a ruby from the repository](../how-to/install-with-mise.md).
+GitHub signs an attestation of each release, which lists the SHA-256 of every file in it. It shows that a file is the one in that release of that repository. It doesn't say which workflow built the file, or from what source. mise checks it when it [installs a ruby from the repository](../how-to/install-with-mise.md).

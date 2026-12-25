@@ -62,7 +62,7 @@ You need mise [installed and activated](https://mise.jdx.dev/getting-started.htm
 
 If `ruby -v` prints another Ruby, look for a `ruby` tool in your `mise.toml` or `~/.config/mise/config.toml`, and remove it.
 
-mise checks each download against the checksum GitHub lists for it, and checks GitHub's attestation that outfit-rb/builds built it.
+mise checks each download against the checksum GitHub lists for it, and checks [GitHub's attestation](../reference/releases.md#attestations) that the file is in a release of outfit-rb/builds.
 
 ## Keep everyone on the same ruby
 
@@ -96,7 +96,7 @@ precompiled_url = "https://github.com/outfit-rb/builds/releases/download/v0.5.4/
 
 Give `precompiled_url` a whole URL, as here. With only a repository, `outfit-rb/builds`, mise looks for a release tagged with Ruby's version and fails with `no precompiled ruby found`, because Outfit numbers its releases separately from Ruby's.
 
-mise doesn't check attestations of a ruby it downloads this way.
+mise doesn't check a ruby it downloads this way against GitHub's checksum or attestation.
 
 ## Install an opt-in ruby
 
