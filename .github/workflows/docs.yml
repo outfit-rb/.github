@@ -33,11 +33,11 @@ defaults:
 
 jobs:
   docs:
-    uses: outfit-rb/build-tools/.github/workflows/docs.yml@af1ebb695ef41b1de44d7d8a888d5924c5c5e523 # after v1.1.0; nothing moves this pin
+    uses: outfit-rb/build-tools/.github/workflows/docs.yml@1e4f50abd84441bdb42eb514019dae6e23711c33 # after v1.3.0; nothing moves this pin
     permissions:
       contents: write
     with:
-      ref: af1ebb695ef41b1de44d7d8a888d5924c5c5e523 # after v1.1.0; nothing moves this pin
+      ref: 1e4f50abd84441bdb42eb514019dae6e23711c33 # after v1.3.0; nothing moves this pin
       releases: outfit-rb/builds
       master: outfit-rb/builds-dev
       folders: docs profile
