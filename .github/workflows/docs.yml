@@ -1,13 +1,12 @@
 # Each hour, keeps the docs and the profile showing the newest releases of
 # outfit-rb/builds and outfit-rb/builds-dev: the version of Ruby in each
-# file name, the tag in each pinned URL, what the rubies print in the
-# examples, and, in docs/reference/ruby-spec.md, the examples of ruby/spec
-# that each platform's ruby may fail or skip. outfit-rb/build-tools'
-# docs.yml rewrites them and pushes the change to trunk with the run's
-# token, which reaches this repository alone, so neither repository that
-# releases holds a token to this one. It writes over each list of
-# examples, so change its words in outfit-rb/build-tools'
-# tasks/ruby_spec/failing/.
+# file name, the tag in each pinned URL, and what the rubies print in the
+# examples. It writes docs/reference/ruby-spec.md whole: what each
+# platform's rubies may fail, skip, or lack, from outfit-rb/build-tools'
+# tasks/ruby_spec/exceptions.yml, which only humans may edit.
+# outfit-rb/build-tools' docs.yml does it and pushes the change to trunk
+# with the run's token, which reaches this repository alone, so neither
+# repository that releases holds a token to this one.
 # GitHub starts no workflow for a push made with a run's token, so when
 # the run pushed, the job site starts the Site workflow, which asks
 # outfit-rb/outfit-rb.github.io to build the site again. Every workflow
@@ -34,14 +33,15 @@ defaults:
 
 jobs:
   docs:
-    uses: outfit-rb/build-tools/.github/workflows/docs.yml@c12f9f09b97709409863f61db30a32f490a92c72 # v0.22.12; nothing moves this pin
+    uses: outfit-rb/build-tools/.github/workflows/docs.yml@af1ebb695ef41b1de44d7d8a888d5924c5c5e523 # after v1.1.0; nothing moves this pin
     permissions:
       contents: write
     with:
-      ref: c12f9f09b97709409863f61db30a32f490a92c72 # v0.22.12; nothing moves this pin
+      ref: af1ebb695ef41b1de44d7d8a888d5924c5c5e523 # after v1.1.0; nothing moves this pin
       releases: outfit-rb/builds
       master: outfit-rb/builds-dev
       folders: docs profile
+      page: docs/reference/ruby-spec.md
 
   # workflow_dispatch starts the Site workflow on trunk, which the run's
   # token may do with actions: write.

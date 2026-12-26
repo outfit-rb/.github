@@ -1,22 +1,10 @@
-# Examples of ruby/spec
+# What the rubies fail, skip, or lack
 
-[ruby/spec](https://github.com/ruby/spec) describes how Ruby behaves, in thousands of examples that a program named MSpec checks a Ruby against. This page has the examples that each platform's ruby may fail or skip, with the reason for each.
+These are the examples of [ruby/spec](https://github.com/ruby/spec) that each platform's rubies of [outfit-rb/builds v1.0.0](https://github.com/outfit-rb/builds/releases/tag/v1.0.0) may fail or skip, each with its reason.
 
-Outfit runs the examples that come with the source of each ruby's version of Ruby, and doesn't release a ruby that fails one that isn't here, but for [one kind on iOS](#ios). The lists are the same for a platform's default ruby and its opt-in ruby, and for both processors that a system has rubies for.
-
-## How to read a list
-
-A list is in groups. Each group begins with what its examples have in common, and with links to the evidence. Then it has each example's name, and what that example does.
-
-- **The name** begins with the folder of ruby/spec that the example is in. `core: Dir.scan handles character devices` is in `core`.
-- **"Skips itself"** in what an example does means that ruby/spec doesn't check the ruby with it there. The example neither passes nor fails, so it isn't a sign that the ruby behaves differently.
-- **"Only on some computers or in some runs"** marks a group whose examples pass in other places or at other times.
-
-ruby/spec doesn't run an example on a platform where it says that the example can't apply, such as those of `fork` on iOS. Those examples aren't in the lists.
+<!-- docs.yml of outfit-rb/build-tools writes this page whole, so its next run undoes an edit made here. -->
 
 ## macOS
-
-<!-- ruby-spec-examples: macos -->
 
 ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
 
@@ -37,11 +25,7 @@ Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/t
 - `core: IO#tty? returns true if this stream is a terminal device (TTY)`: Skips itself when opening `/dev/tty` gives `ENXIO`, as it does with no terminal.
 - `core: IO#tty? returns false for stdio streams if they are not connected to a terminal`: Skips itself unless this process's output streams are terminals, to compare a child's with them.
 
-<!-- /ruby-spec-examples: macos -->
-
 ## glibc Linux
-
-<!-- ruby-spec-examples: linux -->
 
 ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
 
@@ -68,11 +52,32 @@ Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/s
 
 - `library: TCPSocket#initialize with Fiber scheduler raises Errno::ECONNREFUSED once #io_wait returns when no server is listening`: Skips itself when the connection is refused before Ruby asks the scheduler to wait.
 
-<!-- /ruby-spec-examples: linux -->
-
 ## musl Linux
 
-<!-- ruby-spec-examples: linux-musl -->
+ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
+
+Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/bigdecimal/shared/quo.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/shared/address.rb>
+
+- `library: BigDecimal#div with precision set to 0 with Object tries to coerce the other operand to self`: Divides by an object that coerces, as `BigDecimal#quo` and `BigDecimal#/` do, and skips itself for `div`.
+- `library: BasicSocket#local_address using TCPSocket can be used to connect to the server`: Connects to the address of a TCP socket's other end, and skips itself for the socket's own address.
+- `library: BasicSocket#local_address using IPv6 can be used to connect to the server`: Connects to the address of an IPv6 socket's other end, and skips itself for the socket's own address.
+- `library: BasicSocket#local_address using UNIXSocket can be used to connect to the server`: Connects to the address of a UNIX socket's other end, and skips itself for the socket's own address.
+
+The example runs only at a terminal. Where ruby/spec runs without one, as in CI, the example skips itself.
+
+Only on some computers or in some runs.
+
+Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/tty_spec.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/popen_spec.rb>
+
+- `core: IO.popen redirects the child's STDIN from the parent's STDOUT`: Skips itself unless this process's standard output is a terminal.
+- `core: IO#tty? returns true if this stream is a terminal device (TTY)`: Skips itself when opening `/dev/tty` gives `ENXIO`, as it does with no terminal.
+- `core: IO#tty? returns false for stdio streams if they are not connected to a terminal`: Skips itself unless this process's output streams are terminals, to compare a child's with them.
+
+When nobody listens on a port of the computer, the system refuses a connection to it at once, so Ruby never waits for it.
+
+Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/tcpsocket/initialize_spec.rb>
+
+- `library: TCPSocket#initialize with Fiber scheduler raises Errno::ECONNREFUSED once #io_wait returns when no server is listening`: Skips itself when the connection is refused before Ruby asks the scheduler to wait.
 
 musl's `syslog()` logs nothing, not even to stderr under `LOG_PERROR`, for a priority with a bit outside the facility and the level.
 
@@ -80,37 +85,8 @@ Evidence: <https://git.musl-libc.org/cgit/musl/tree/src/misc/syslog.c?h=v1.2.6>
 
 - `library: Syslog.log accepts undefined priorities`: Logs with the priority 1337, which has such a bit, and expects the message on stderr.
 
-ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
-
-Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/bigdecimal/shared/quo.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/shared/address.rb>
-
-- `library: BigDecimal#div with precision set to 0 with Object tries to coerce the other operand to self`: Divides by an object that coerces, as `BigDecimal#quo` and `BigDecimal#/` do, and skips itself for `div`.
-- `library: BasicSocket#local_address using TCPSocket can be used to connect to the server`: Connects to the address of a TCP socket's other end, and skips itself for the socket's own address.
-- `library: BasicSocket#local_address using IPv6 can be used to connect to the server`: Connects to the address of an IPv6 socket's other end, and skips itself for the socket's own address.
-- `library: BasicSocket#local_address using UNIXSocket can be used to connect to the server`: Connects to the address of a UNIX socket's other end, and skips itself for the socket's own address.
-
-The example runs only at a terminal. Where ruby/spec runs without one, as in CI, the example skips itself.
-
-Only on some computers or in some runs.
-
-Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/tty_spec.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/popen_spec.rb>
-
-- `core: IO.popen redirects the child's STDIN from the parent's STDOUT`: Skips itself unless this process's standard output is a terminal.
-- `core: IO#tty? returns true if this stream is a terminal device (TTY)`: Skips itself when opening `/dev/tty` gives `ENXIO`, as it does with no terminal.
-- `core: IO#tty? returns false for stdio streams if they are not connected to a terminal`: Skips itself unless this process's output streams are terminals, to compare a child's with them.
-
-When nobody listens on a port of the computer, the system refuses a connection to it at once, so Ruby never waits for it.
-
-Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/tcpsocket/initialize_spec.rb>
-
-- `library: TCPSocket#initialize with Fiber scheduler raises Errno::ECONNREFUSED once #io_wait returns when no server is listening`: Skips itself when the connection is refused before Ruby asks the scheduler to wait.
-
-<!-- /ruby-spec-examples: linux-musl -->
-
 ## Windows
 
-<!-- ruby-spec-examples: windows -->
-
 ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
 
 Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/bigdecimal/shared/quo.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/shared/address.rb>
@@ -124,66 +100,20 @@ The example runs only at a terminal. Where ruby/spec runs without one, as in CI,
 
 Only on some computers or in some runs.
 
-Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/tty_spec.rb>
-
-- `core: IO#tty? returns false for stdio streams if they are not connected to a terminal`: Skips itself unless this process's output streams are terminals, to compare a child's with them.
-
-<!-- /ruby-spec-examples: windows -->
-
-## Android
-
-<!-- ruby-spec-examples: android -->
-
-Android refuses an app's process a listing of `/dev`. SELinux grants an app only search on the folder, so opening it to read gives `EACCES`.
-
-Evidence: <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7684518191>, <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7762930385>
-
-- `core: Dir.scan handles character devices`: Lists `/dev` to find a character device.
-
-An app that targets Android 10 (API level 29) or later can't execute a file in its own folders. Android refuses the `execve` with `EACCES`, and an app can run only the programs it ships among its native libraries.
-
-Evidence: <https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission>, <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7684518191>
-
-- `` core: Kernel#system executes with `sh` if the command is executable but not binary and there is no shebang ``: Writes a shell script to a temporary folder of the app's and executes it.
-- `core: Process.spawn uses the passed env['PATH'] to search the executable`: Writes a script to a temporary folder of the app's and executes it by its name, along `PATH`.
-
-An Android phone has none of a compiler's tools. The paths in `RbConfig` lead to the Android NDK's tools, on the computer that built the ruby.
-
-Evidence: <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7682727319>
-
-- `library: RbConfig::CONFIG ['AR'] exists and can be executed`: Starts the archiver at the path in `RbConfig::CONFIG["AR"]`.
-- `library: RbConfig::CONFIG ['STRIP'] exists and can be executed`: Starts the program at the path in `RbConfig::CONFIG["STRIP"]`, which removes symbols from compiled code.
-
-An app has no terminal: Android starts it with none, and nobody types to it.
-
 Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/tty_spec.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/popen_spec.rb>
 
-- `core: IO.popen redirects the child's STDIN from the parent's STDOUT`: Skips itself unless this process's standard output is a terminal.
-- `core: IO#tty? returns true if this stream is a terminal device (TTY)`: Skips itself when opening `/dev/tty` gives `ENXIO`, as it does with no terminal.
 - `core: IO#tty? returns false for stdio streams if they are not connected to a terminal`: Skips itself unless this process's output streams are terminals, to compare a child's with them.
-
-ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
-
-Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/bigdecimal/shared/quo.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/shared/address.rb>
-
-- `library: BigDecimal#div with precision set to 0 with Object tries to coerce the other operand to self`: Divides by an object that coerces, as `BigDecimal#quo` and `BigDecimal#/` do, and skips itself for `div`.
-- `library: BasicSocket#local_address using TCPSocket can be used to connect to the server`: Connects to the address of a TCP socket's other end, and skips itself for the socket's own address.
-- `library: BasicSocket#local_address using IPv6 can be used to connect to the server`: Connects to the address of an IPv6 socket's other end, and skips itself for the socket's own address.
-- `library: BasicSocket#local_address using UNIXSocket can be used to connect to the server`: Connects to the address of a UNIX socket's other end, and skips itself for the socket's own address.
-
-When nobody listens on a port of the phone, Android refuses a connection to it at once, so Ruby never waits for it.
-
-Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/tcpsocket/initialize_spec.rb>
-
-- `library: TCPSocket#initialize with Fiber scheduler raises Errno::ECONNREFUSED once #io_wait returns when no server is listening`: Skips itself when the connection is refused before Ruby asks the scheduler to wait.
-
-<!-- /ruby-spec-examples: android -->
 
 ## iOS
 
-Most of these examples start another program, which an app on an iPhone or iPad can't do. [On iOS](rubies.md#on-ios) has what Ruby's methods for that do instead. When a new version of Ruby comes with more such examples, Outfit releases its ruby before the list has them.
+ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
 
-<!-- ruby-spec-examples: ios -->
+Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/bigdecimal/shared/quo.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/shared/address.rb>
+
+- `library: BigDecimal#div with precision set to 0 with Object tries to coerce the other operand to self`: Divides by an object that coerces, as `BigDecimal#quo` and `BigDecimal#/` do, and skips itself for `div`.
+- `library: BasicSocket#local_address using TCPSocket can be used to connect to the server`: Connects to the address of a TCP socket's other end, and skips itself for the socket's own address.
+- `library: BasicSocket#local_address using IPv6 can be used to connect to the server`: Connects to the address of an IPv6 socket's other end, and skips itself for the socket's own address.
+- `library: BasicSocket#local_address using UNIXSocket can be used to connect to the server`: Connects to the address of a UNIX socket's other end, and skips itself for the socket's own address.
 
 What a Ruby makes of its options, its main script, and its environment, and the state it starts with, show only in a Ruby started with them. An app on an iPhone can't start a program: iOS answers `fork`, `posix_spawn`, and `execve` with `EPERM`.
 
@@ -901,15 +831,6 @@ Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/t
 - `core: IO#tty? returns true if this stream is a terminal device (TTY)`: Skips itself when opening `/dev/tty` gives `ENXIO`, as it does with no terminal.
 - `core: IO#tty? returns false for stdio streams if they are not connected to a terminal`: Skips itself unless this process's output streams are terminals, to compare a child's with them.
 
-ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
-
-Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/bigdecimal/shared/quo.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/shared/address.rb>
-
-- `library: BigDecimal#div with precision set to 0 with Object tries to coerce the other operand to self`: Divides by an object that coerces, as `BigDecimal#quo` and `BigDecimal#/` do, and skips itself for `div`.
-- `library: BasicSocket#local_address using TCPSocket can be used to connect to the server`: Connects to the address of a TCP socket's other end, and skips itself for the socket's own address.
-- `library: BasicSocket#local_address using IPv6 can be used to connect to the server`: Connects to the address of an IPv6 socket's other end, and skips itself for the socket's own address.
-- `library: BasicSocket#local_address using UNIXSocket can be used to connect to the server`: Connects to the address of a UNIX socket's other end, and skips itself for the socket's own address.
-
 What the example does depends on the groups of the user that runs the app. In the iOS Simulator that is the Mac's user, so the example passes on one Mac and not on another.
 
 Only on some computers or in some runs.
@@ -929,4 +850,47 @@ Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/s
 
 - `library: TCPSocket#initialize with Fiber scheduler raises Errno::ECONNREFUSED once #io_wait returns when no server is listening`: Skips itself when the connection is refused before Ruby asks the scheduler to wait.
 
-<!-- /ruby-spec-examples: ios -->
+## Android
+
+ruby/spec skips the example on every platform. It uses the example for more than one method, and leaves it out for the one in the example's name.
+
+Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/bigdecimal/shared/quo.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/shared/address.rb>
+
+- `library: BigDecimal#div with precision set to 0 with Object tries to coerce the other operand to self`: Divides by an object that coerces, as `BigDecimal#quo` and `BigDecimal#/` do, and skips itself for `div`.
+- `library: BasicSocket#local_address using TCPSocket can be used to connect to the server`: Connects to the address of a TCP socket's other end, and skips itself for the socket's own address.
+- `library: BasicSocket#local_address using IPv6 can be used to connect to the server`: Connects to the address of an IPv6 socket's other end, and skips itself for the socket's own address.
+- `library: BasicSocket#local_address using UNIXSocket can be used to connect to the server`: Connects to the address of a UNIX socket's other end, and skips itself for the socket's own address.
+
+Android refuses an app's process a listing of `/dev`. SELinux grants an app only search on the folder, so opening it to read gives `EACCES`.
+
+Evidence: <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7684518191>, <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7762930385>
+
+- `core: Dir.scan handles character devices`: Lists `/dev` to find a character device.
+
+An app that targets Android 10 (API level 29) or later can't execute a file in its own folders. Android refuses the `execve` with `EACCES`, and an app can run only the programs it ships among its native libraries.
+
+Evidence: <https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission>, <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7684518191>
+
+- `` core: Kernel#system executes with `sh` if the command is executable but not binary and there is no shebang ``: Writes a shell script to a temporary folder of the app's and executes it.
+- `core: Process.spawn uses the passed env['PATH'] to search the executable`: Writes a script to a temporary folder of the app's and executes it by its name, along `PATH`.
+
+An Android phone has none of a compiler's tools. The paths in `RbConfig` lead to the Android NDK's tools, on the computer that built the ruby.
+
+Evidence: <https://github.com/outfit-rb/build-tools/issues/82#issuecomment-7682727319>
+
+- `library: RbConfig::CONFIG ['AR'] exists and can be executed`: Starts the archiver at the path in `RbConfig::CONFIG["AR"]`.
+- `library: RbConfig::CONFIG ['STRIP'] exists and can be executed`: Starts the program at the path in `RbConfig::CONFIG["STRIP"]`, which removes symbols from compiled code.
+
+An app has no terminal: Android starts it with none, and nobody types to it.
+
+Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/tty_spec.rb>, <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/core/io/popen_spec.rb>
+
+- `core: IO.popen redirects the child's STDIN from the parent's STDOUT`: Skips itself unless this process's standard output is a terminal.
+- `core: IO#tty? returns true if this stream is a terminal device (TTY)`: Skips itself when opening `/dev/tty` gives `ENXIO`, as it does with no terminal.
+- `core: IO#tty? returns false for stdio streams if they are not connected to a terminal`: Skips itself unless this process's output streams are terminals, to compare a child's with them.
+
+When nobody listens on a port of the phone, Android refuses a connection to it at once, so Ruby never waits for it.
+
+Evidence: <https://github.com/ruby/ruby/blob/v4.1.0-preview2/spec/ruby/library/socket/tcpsocket/initialize_spec.rb>
+
+- `library: TCPSocket#initialize with Fiber scheduler raises Errno::ECONNREFUSED once #io_wait returns when no server is listening`: Skips itself when the connection is refused before Ruby asks the scheduler to wait.

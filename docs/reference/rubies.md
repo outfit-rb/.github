@@ -36,7 +36,7 @@ The Windows rubies also have DLLs that gems compiled with MSYS2 load: `libz-1.dl
 | [`String#crypt`](#stringcrypt) | has its hash functions in the ruby on glibc Linux, and doesn't call the computer's libcrypt |
 | `File.lchmod` | raises `NotImplementedError` on glibc Linux, where a Ruby compiled with a newer glibc, such as 2.39, has it. In outfit-rb/builds 0.5.4 and outfit-rb/builds-dev 0.4.7, the default ruby for ARM64 has it too |
 
-[Examples of ruby/spec](ruby-spec.md) lists the examples of Ruby's specs that a ruby may fail or skip, and why.
+[What the rubies fail, skip, or lack](ruby-spec.md) lists the examples of Ruby's specs that a ruby may fail or skip, and why.
 
 ## On iOS
 
@@ -63,7 +63,7 @@ An app on an iPhone can't start or replace a process, and neither can this ruby:
 | backticks, `IO.popen` | give an empty output, and `$?` has the exit status 127 |
 | `require "pty"` | raises `LoadError`; `require "expect"` works |
 
-[Examples of ruby/spec](ruby-spec.md#ios) has every example that the iOS ruby may fail or skip.
+[What the rubies fail, skip, or lack](ruby-spec.md#ios) has every example that the iOS ruby may fail or skip.
 
 ## On Android
 

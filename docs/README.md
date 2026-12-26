@@ -25,7 +25,7 @@ Guides for a goal you already have:
 
 - [Releases](reference/releases.md): the platforms, and the names of the files, versions, and URLs.
 - [Rubies](reference/rubies.md): what is in a ruby on each platform, and how it differs from a Ruby you compile, including its JITs, its CA certificates, and `String#crypt`.
-- [Examples of ruby/spec](reference/ruby-spec.md): the examples of Ruby's specs that each platform's ruby may fail or skip, and why.
+- [What the rubies fail, skip, or lack](reference/ruby-spec.md): the examples of Ruby's specs that each platform's rubies may fail or skip, and why.
 - [Patches](reference/patches.md): every change to Ruby's and OpenSSL's source, and the variables that a program that embeds Ruby can set.
 
 ## Understand it
