@@ -4,7 +4,7 @@ Ruby's specs describe how Ruby behaves, in examples that a program can run. This
 
 <!-- docs.yml of outfit-rb/build-tools writes this page whole, so its next run undoes an edit made here. -->
 
-The specs are those [in Ruby 4.1.0's source](https://github.com/ruby/ruby/tree/v4.1.0/spec/ruby), a copy of the project [ruby/spec](https://github.com/ruby/spec). The rubies are those of [outfit-rb/builds v1.0.0](https://github.com/outfit-rb/builds/releases/tag/v1.0.0). A platform's default ruby and its opt-in ruby have the same list. The examples that every platform shares have a list of their own.
+The specs are those [in Ruby 4.1.0's source](https://github.com/ruby/ruby/tree/v4.1.0/spec/ruby), a copy of the project [ruby/spec](https://github.com/ruby/spec). The rubies are those of [outfit-rb/builds v1.0.1](https://github.com/outfit-rb/builds/releases/tag/v1.0.1). A platform's default ruby and its opt-in ruby have the same list. The examples that every platform shares have a list of their own.
 
 | Platform | Examples |
 | - | - |
