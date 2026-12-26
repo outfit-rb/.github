@@ -39,7 +39,7 @@ puts JSON.generate(encoding: Encoding.default_external, folder: __dir__)
 ```
 <!-- SPDX-SnippetEnd -->
 
-If your code uses gems, install them into that folder from a `Gemfile` there, with a macOS ruby of the same version. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. The gems have to be written in Ruby alone, since nothing here compiles one for iOS.
+If your code uses gems, install them into that folder from a `Gemfile` there, with a macOS ruby of the same version. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. The ruby also runs gems with C extensions, but `bundle install` compiles those for your Mac, so compile each extension again for iOS.
 
 ## Add the build phase
 
