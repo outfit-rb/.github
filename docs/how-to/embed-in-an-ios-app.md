@@ -39,7 +39,7 @@ puts JSON.generate(encoding: Encoding.default_external, folder: __dir__)
 ```
 <!-- SPDX-SnippetEnd -->
 
-If your code uses gems, install them into that folder from a `Gemfile` there, with a macOS ruby of the same version. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. The ruby also runs gems with C extensions, but `bundle install` compiles those for your Mac, so compile each extension again for iOS.
+If your code uses gems, install them into that folder from a `Gemfile` there, with a macOS ruby of the same version. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. That compiles a gem's C extension for your Mac, so if a gem has one, [compile the gems for iOS](compile-a-gem-for-ios.md) instead.
 
 ## Add the build phase
 
@@ -61,6 +61,17 @@ frameworks="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH"
 
 # Ruby's library, its CA certificates, and your code.
 rsync -a --delete "$slice/lib" "$slice/libexec" "$PROJECT_DIR/program" "$app/"
+links="$TARGET_TEMP_DIR/outfit.links"
+cp "$slice/outfit.links" "$links"
+
+# The gems compiled for this slice, if you have any, and a line for each extension.
+gems="$PROJECT_DIR/gems/$(basename "$slice")"
+if [ -d "$gems" ]; then
+  rsync -a --delete "$gems/" "$app/program/bundle/"
+  (cd "$app" && find program/bundle -path '*/extensions/*' -name '*.bundle') | while read -r path; do
+    printf 'gem.%s\t%s\n' "$(echo "${path#*/extensions/*/*/*/}" | tr '/_' '.-')" "$path"
+  done >> "$links"
+fi
 
 # Each other library becomes a framework, with a link where Ruby looks for it.
 while IFS="$(printf '\t')" read -r name path; do
@@ -94,7 +105,7 @@ PLIST
   fi
   up="$(dirname "$path" | sed 's:[^/][^/]*:..:g')"
   ln -sf "$up/Frameworks/$name.framework/$name" "$app/$path"
-done < "$slice/outfit.links"
+done < "$links"
 ```
 <!-- SPDX-SnippetEnd -->
 

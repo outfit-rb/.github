@@ -1,6 +1,6 @@
 # How to install a gem with a native extension
 
-This guide shows you how to install a gem that has code in C, C++, or Rust into one of Outfit's rubies, on macOS, Linux, or Windows. Some such gems are published compiled. RubyGems compiles the others on your computer, which needs a compiler there. On x86-64 Windows, a Rust gem that uses the library `magnus` 0.9.4 [compiles only with an older ruby](#install-a-gem-that-uses-magnus-on-windows).
+This guide shows you how to install a gem that has code in C, C++, or Rust into one of Outfit's rubies, on macOS, Linux, or Windows. Some such gems are published compiled. RubyGems compiles the others on your computer, which needs a compiler there. On x86-64 Windows, a Rust gem that uses the library `magnus` 0.9.4 [compiles only with an older ruby](#install-a-gem-that-uses-magnus-on-windows). For an app on a phone, see [How to compile a gem for an iOS app](compile-a-gem-for-ios.md) or [for an Android app](compile-a-gem-for-android.md).
 
 In these commands, `gem` is the one in the ruby's `bin` folder. Put that folder first on your `PATH`, whatever you compile: some build tools, among them the one that most Rust gems use, look for `ruby` there. If you [installed the ruby with mise](install-with-mise.md), mise has done it.
 

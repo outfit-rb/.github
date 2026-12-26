@@ -54,7 +54,7 @@ File.write(File.join(Dir.home, "output.json"), JSON.generate(facts))
 
 Android discards what an app prints, so this script writes a file.
 
-If your code uses gems, install them into that folder from a `Gemfile` there, with a ruby of the same version on your computer. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. The ruby also runs gems with C extensions, but `bundle install` compiles those for your computer, so compile each extension again for Android.
+If your code uses gems, install them into that folder from a `Gemfile` there, with a ruby of the same version on your computer. [Install one with mise](install-with-mise.md), and run `bundle install --standalone` in the folder. Then start `main.rb` with `require_relative "bundle/bundler/setup"`. That compiles a gem's C extension for your computer, so if a gem has one, [compile the gems for Android](compile-a-gem-for-android.md) instead.
 
 Pack Ruby's library and your code into one asset, and do it again whenever either changes:
 

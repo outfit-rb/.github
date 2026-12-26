@@ -12,8 +12,8 @@ Guides for a goal you already have:
   - [Package a program for macOS, Linux, and Windows](how-to/package-a-program.md), from one computer.
   - [Install a gem with a native extension](how-to/install-a-native-gem.md) into a ruby.
 - **Put Ruby in a phone app**
-  - [Embed Ruby in an iOS app](how-to/embed-in-an-ios-app.md).
-  - [Embed Ruby in an Android app](how-to/embed-in-an-android-app.md).
+  - [Embed Ruby in an iOS app](how-to/embed-in-an-ios-app.md), and [compile a gem for it](how-to/compile-a-gem-for-ios.md).
+  - [Embed Ruby in an Android app](how-to/embed-in-an-android-app.md), and [compile a gem for it](how-to/compile-a-gem-for-android.md).
 - **Use a ruby on your computer**
   - [Install a ruby with mise](how-to/install-with-mise.md).
   - [Run a program on Ruby's master](how-to/run-on-rubys-master.md).
