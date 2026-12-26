@@ -68,7 +68,7 @@ SPDX-License-Identifier: MIT-0 -->
 #!/bin/sh
 # Makes dist/words-PLATFORM.tar.gz, or .zip for Windows.
 set -eu
-release=https://github.com/outfit-rb/builds/releases/download/v0.5.4/
+release=https://github.com/outfit-rb/builds/releases/download/v1.0.0/
 archives="
   ruby-4.1.0.macos.tar.gz
   ruby-4.1.0.x86_64_linux.tar.gz

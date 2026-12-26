@@ -9,8 +9,8 @@ An iOS app can load compiled code only from frameworks in its bundle. So Ruby's 
 1. Download the ruby, check it, and unpack it:
 
    ```console
-   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/ruby-4.1.0.ios.tar.gz
-   % curl -LO https://github.com/outfit-rb/builds/releases/download/v0.5.4/SHA256SUMS
+   % curl -LO https://github.com/outfit-rb/builds/releases/download/v1.0.0/ruby-4.1.0.ios.tar.gz
+   % curl -LO https://github.com/outfit-rb/builds/releases/download/v1.0.0/SHA256SUMS
    % sha256sum -c --ignore-missing SHA256SUMS
    ruby-4.1.0.ios.tar.gz: OK
    % tar -xzf ruby-4.1.0.ios.tar.gz
